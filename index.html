@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vettori a blocchi</title>
+<meta name="claude:search" content="Web app didattica sui vettori in un mondo a blocchi pixel art: un personaggio in barca attraversa un fiume mentre frecce animate mostrano modulo, direzione, verso, somma punta-coda, componenti e coordinate polari. Contiene esercizi su un quaderno a quadretti scritti a mano con svolgimento animato e domande flash a tempo con punti esperienza.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: giocoso, da videogioco a blocchi, ma chiaro come una lezione
+   IDEA: un mondo a blocchi dove le frecce sono oggetti veri + il quaderno a quadretti
+   PICTURE: la scena animata (fiume, barca, frecce) occupa la parte alta
+   COLOUR and TYPE: pietra scura, pannelli grigi in rilievo, verde erba; Pixelify Sans + Caveat a mano
+   LAYOUT: barra XP, schede, scena grande, narrazione e comandi sotto; colonna unica su telefono */
+:root{color-scheme:dark;--bg:#2a2622;--bg2:#36302a;--ink:#f3efe6;--panel:#c6c6c6;--pink:#3c3c3c;--green:#5d9b2f;--gold:#f5c542;--red:#e5484d;--cy:#3fe0f0;--or:#f5a524}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) repeating-conic-gradient(#2e2925 0 25%,#27231f 0 50%) 0 0/32px 32px;color:var(--ink);font:17px/1.5 "Pixelify Sans",ui-monospace,monospace;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.px{background:var(--panel);color:#333;border:3px solid #111;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #6b6b6b}
+.btn{min-height:44px;padding:6px 14px;background:#8b8b8b;color:#fff;border:3px solid #111;box-shadow:inset 3px 3px 0 #b5b5b5,inset -3px -3px 0 #555;text-shadow:2px 2px 0 #333;font-size:16px}
+.btn:hover{background:#7b9bd8;box-shadow:inset 3px 3px 0 #a8c0f0,inset -3px -3px 0 #3e5aa0}
+.btn.go{background:var(--green);box-shadow:inset 3px 3px 0 #8cc85a,inset -3px -3px 0 #3c6b1a}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px max(3vw,12px) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:10px 0}
+h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:700;text-shadow:3px 3px 0 #000;color:#fff}
+h1 small{display:block;font-size:15px;font-weight:400;color:#cfe8a8;text-shadow:2px 2px 0 #000}
+.xp{flex:1 1 240px;max-width:380px}
+.xp .row{display:flex;justify-content:space-between;font-size:14px;color:#d8f5a0;text-shadow:2px 2px 0 #000}
+.xp .bar{height:14px;background:#222;border:2px solid #000;position:relative}
+.xp .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#a6f05a,#5bb52a);width:0;transition:width .5s}
+.lvl{display:inline-block;color:#a6f05a;font-weight:700;font-size:18px}
+nav.tabs{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+nav.tabs button{flex:1 1 140px}
+nav.tabs button[aria-selected=true]{background:var(--green);box-shadow:inset 3px 3px 0 #8cc85a,inset -3px -3px 0 #3c6b1a}
+</style>
+<div class="wrap">
+<header>
+  <h1>Vettori a blocchi<small>frecce, fiumi e un po' di trigonometria</small></h1>
+  <div class="xp" aria-label="Punti esperienza">
+    <div class="row"><span>Livello <span class="lvl" id="lvl">1</span></span><span id="xpt">0 / 100 XP</span></div>
+    <div class="bar"><i id="xpb"></i></div>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button class="btn" role="tab" data-t="lez" aria-selected="true">Lezioni animate</button>
+  <button class="btn" role="tab" data-t="es" aria-selected="false">Esercizi sul quaderno</button>
+  <button class="btn" role="tab" data-t="fl" aria-selected="false">Sfida flash</button>
+</nav>
+
+<style>
+.lessons{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.lessons button{flex:none;font-size:14px;min-height:40px;padding:4px 10px}
+.lessons button.on{background:#7b9bd8;box-shadow:inset 3px 3px 0 #a8c0f0,inset -3px -3px 0 #3e5aa0}
+.lessons button.done::after{content:" ✓";color:#a6f05a}
+.stage{position:relative;height:clamp(420px,58vw,560px);border:4px solid #000;box-shadow:0 6px 0 #00000066;margin-top:8px;background:#5fa03a}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.cap{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(92%,560px);text-align:center;padding:6px 10px;pointer-events:none}
+.cap b{display:block;font-size:clamp(17px,2.6vw,24px);font-weight:700;color:#3f3f3f;line-height:1.15}
+.cap b em{font-style:normal;color:#2f6fe0}.cap b u{text-decoration:none;color:#e07a10}.cap b s{text-decoration:none;color:#d23b3b}
+.cap span{display:block;font-size:13px;color:#2e7d32}
+.cap.pop{animation:pop .35s}
+@keyframes pop{from{transform:translateX(-50%) scale(.8);opacity:0}}
+.say{margin:12px 0 8px;padding:12px 14px;background:#1c1916;border:3px solid #000;font-size:18px;min-height:3.2em}
+.say .k{color:var(--gold)}
+.read{margin:0 0 8px;padding:8px 12px;border:3px dashed #5d9b2f;background:#1f2a17;font-size:16px}
+.read:empty{display:none}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dots{display:flex;gap:5px;flex:1 1 120px;justify-content:center}
+.dots i{width:14px;height:14px;background:#555;border:2px solid #000}
+.dots i.on{background:var(--gold)}.dots i.seen{background:#8a7a3a}
+.v{position:relative;display:inline-block;font-style:italic}
+.v::after{content:"→";position:absolute;left:50%;transform:translateX(-50%);top:-.78em;font-size:.72em;font-style:normal}
+</style>
+<section id="t-lez">
+  <div class="lessons" id="lessons"></div>
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Scena animata della lezione"></canvas>
+    <div class="cap px" id="cap"></div>
+    <div class="flash" id="flash" hidden></div>
+  </div>
+  <div class="say" id="say" aria-live="polite"></div>
+  <div class="read" id="read"></div>
+  <div class="ctrl">
+    <button class="btn" id="prev">◀ Indietro</button>
+    <button class="btn" id="auto">▶ Auto</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="rep">↻ Rivedi</button>
+    <button class="btn go" id="next">Avanti ▶</button>
+  </div>
+</section>
+
+<style>
+.flash[hidden]{display:none}
+.flash{position:absolute;inset:0;background:#000a;display:grid;place-items:center;padding:12px;z-index:5}
+.fq{width:min(100%,480px);padding:14px;animation:pop2 .3s}
+@keyframes pop2{from{transform:scale(.7);opacity:0}}
+.fq h3{margin:0 0 4px;font-size:15px;color:#c2410c}
+.fq p{margin:0 0 10px;font-size:19px;line-height:1.3;color:#222}
+.fq .t{height:8px;background:#333;margin-bottom:10px}.fq .t i{display:block;height:100%;background:var(--gold);transform-origin:left;animation:tm linear forwards}
+@keyframes tm{to{transform:scaleX(0)}}
+.fq .o{display:grid;gap:6px}
+.fq .o button{text-align:left;min-height:44px;padding:6px 10px;background:#e8e8e8;border:3px solid #111;font-size:17px;color:#222}
+.fq .o button.ok{background:#9be070}.fq .o button.ko{background:#f19a9a}
+.fq .why{margin:8px 0 0;font-size:16px;color:#222}
+.fq .why:empty{display:none}
+.fq .cont{margin-top:10px;width:100%}
+</style>
+
+<style>
+#t-es[hidden],#t-lez[hidden],#t-fl[hidden]{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.chips button{flex:none;min-width:44px;font-size:15px;padding:4px 10px}
+.chips button.on{background:#7b9bd8}
+.chips button.ok::after{content:"✓";color:#a6f05a;margin-left:3px}
+.page{position:relative;background:#fbfbf4;color:#1b3a8a;border:4px solid #000;padding:18px 18px 24px 64px;min-height:520px;
+ background-image:linear-gradient(90deg,transparent 46px,#e8a0a0 46px,#e8a0a0 48px,transparent 48px),linear-gradient(#cfdcef 1px,transparent 1px),linear-gradient(90deg,#cfdcef 1px,transparent 1px);background-size:100% 100%,24px 24px,24px 24px;font-family:Caveat,cursive}
+.page .hd{font-size:22px;color:#b33;font-weight:700}
+.page .tx{font-size:clamp(24px,3.6vw,29px);line-height:1.25;margin:4px 0 12px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px;align-items:start}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.page{padding-left:54px}}
+.ans{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:27px;align-items:baseline}
+.ans label{white-space:nowrap}
+.ans input{font:700 26px Caveat,cursive;color:#a11;width:6.2em;border:0;border-bottom:2px solid #1b3a8a;background:transparent;padding:0 4px;min-height:40px}
+.ans input.ok{border-color:#2e9a2e;background:#e3f7dc}.ans input.ko{border-color:#d33;background:#fde4e4}
+.ans .u{font-size:22px}
+.pb{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;font-family:"Pixelify Sans",monospace}
+.pb .btn{font-size:15px}
+.msg{font-size:26px;min-height:1.3em;margin:4px 0}
+.msg.ok{color:#1f7a1f}.msg.ko{color:#c22}
+.hint{font-size:24px;color:#6a4a00;background:#fff4b0;border:2px dashed #c9a400;padding:4px 10px;margin:8px 0;transform:rotate(-.6deg)}
+.hint:empty{display:none}
+.sol .hl{font-size:clamp(24px,3.4vw,28px);line-height:1.35;color:#0d2a75;clip-path:inset(0 100% 0 0);animation:write var(--d,1s) steps(28) forwards;white-space:pre-wrap}
+.sol .hl.fin{color:#b8131a;font-weight:700}
+@keyframes write{to{clip-path:inset(0 -10px 0 0)}}
+.sol .note{font-family:"Pixelify Sans",monospace;background:#fff27a;border:3px solid #111;padding:10px;margin:8px 0;transform:rotate(-1deg);max-width:460px;box-shadow:4px 4px 0 #0003}
+.sol .note p{margin:0 0 8px;font-size:18px;color:#222}
+.sol .note .o{display:flex;flex-wrap:wrap;gap:6px}
+.sol .note .o button{min-height:44px;padding:4px 12px;border:3px solid #111;background:#fff;font-size:16px;color:#222}
+.sol .note .o button.ok{background:#9be070}.sol .note .o button.ko{background:#f19a9a}
+.fig svg{width:100%;height:auto;max-width:240px;display:block;margin:0 auto}
+.fig path,.fig line{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.page .v::after{top:-.62em}
+</style>
+<section id="t-es" hidden>
+  <div class="chips" id="chips"></div>
+  <div class="page" id="ex"></div>
+</section>
+
+<style>
+.fl{max-width:640px;margin:0 auto;padding:18px}
+.fl h2{margin:0 0 6px;font-size:26px;color:#333}
+.fl p{color:#333;margin:0 0 12px}
+#fbox .fq{width:100%;padding:0;animation:none}
+.score{font-size:22px;color:#333}
+</style>
+<section id="t-fl" hidden>
+  <div class="fl px" id="flp">
+    <h2>Sfida flash</h2>
+    <p>10 domande, 12 secondi ciascuna. Risposta giusta: +10 XP, se rispondi in fretta +5 di bonus.</p>
+    <div id="fbox"><button class="btn go" id="fstart">Inizia la sfida</button></div>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- XP ---------- */
+let xp=0,done={},exok={};
+try{xp=+localStorage.getItem('vb-xp')||0;done=JSON.parse(localStorage.getItem('vb-done')||'{}');exok=JSON.parse(localStorage.getItem('vb-ex')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('vb-xp',xp);localStorage.setItem('vb-done',JSON.stringify(done));localStorage.setItem('vb-ex',JSON.stringify(exok))}catch(e){}};
+function addXP(n){xp+=n;save();showXP()}
+function showXP(){const l=Math.floor(xp/100)+1;$('#lvl').textContent=l;$('#xpt').textContent=(xp%100)+' / 100 XP';$('#xpb').style.width=(xp%100)+'%'}
+showXP();
+
+/* ---------- domande flash ---------- */
+const FL=[
+{q:'Quale di queste grandezze è un vettore?',o:['La massa','La temperatura','La velocità','Il tempo'],a:2,why:'La velocità ha modulo, direzione e verso. Le altre bastano col numero.'},
+{q:'Il modulo di (3; 4) è…',o:['7','5','12','1'],a:1,why:'√(3² + 4²) = √25 = 5.'},
+{q:'Se giro la freccia dall\'altra parte, cosa cambia?',o:['Il modulo','La direzione','Il verso'],a:2,why:'Stessa retta e stessa lunghezza: cambia solo il verso.'},
+{q:'Due vettori uguali e opposti, sommati, danno…',o:['Il doppio','Il vettore nullo','Un vettore perpendicolare'],a:1,why:'Si annullano: il risultato ha modulo 0.'},
+{q:'(1; 3) + (4; −1) =',o:['(5; 2)','(5; 4)','(3; 2)','(4; −3)'],a:0,why:'Si sommano le x tra loro (1 + 4) e le y tra loro (3 − 1).'},
+{q:'Nel metodo punta-coda, la seconda freccia parte…',o:['dall\'origine','dalla punta della prima','dalla coda della prima'],a:1,why:'La coda della seconda va sulla punta della prima.'},
+{q:'−2 · (3; −1) =',o:['(−6; 2)','(6; −2)','(−6; −2)','(1; −3)'],a:0,why:'Moltiplico ogni componente per −2.'},
+{q:'In coordinate polari, x = …',o:['r · sin α','r · cos α','r · tan α','r / cos α'],a:1,why:'Il cateto vicino all\'angolo α è r · cos α.'},
+{q:'In coordinate polari, r = …',o:['x + y','√(x² + y²)','x² + y²','y / x'],a:1,why:'È il teorema di Pitagora.'},
+{q:'Il punto Q(−4; 0) ha anomalia…',o:['0','π/2','π','3π/2'],a:2,why:'Sta sul semiasse negativo delle x: 180°, cioè π.'},
+{q:'L\'argomento principale α sta tra…',o:['−π e π','0 e 2π (2π escluso)','0 e π','0 e 360° (360° incluso)'],a:1,why:'Per convenzione 0 ≤ α < 2π.'},
+{q:'[2; π/3] e [2; 7π/3] sono…',o:['lo stesso punto','punti opposti','punti diversi'],a:0,why:'7π/3 = π/3 + 2π: è solo un giro in più.'},
+{q:'cos(π/3) vale',o:['√3/2','1/2','1','0'],a:1,why:'π/3 è 60°: il coseno vale 1/2.'},
+{q:'sin(π/2) vale',o:['0','1','1/2','−1'],a:1,why:'A 90° il seno vale 1.'},
+{q:'Il versore i⃗ ha modulo…',o:['0','1','dipende','2'],a:1,why:'Un versore è sempre lungo 1.'},
+{q:'v⃗ = 5i⃗ − 2j⃗ ha componenti',o:['(5; 2)','(−2; 5)','(5; −2)','(−5; 2)'],a:2,why:'Il numero davanti a i⃗ è la x, quello davanti a j⃗ è la y.'},
+{q:'Pixel rema a 6 b/s contro una corrente di 4 b/s. Risultato?',o:['10 b/s','2 b/s','24 b/s','0'],a:1,why:'Versi opposti: 6 − 4 = 2, nel verso di Pixel.'},
+{q:'Due forze di 6 N e 8 N a 90°. Risultante?',o:['14 N','2 N','10 N','48 N'],a:2,why:'√(36 + 64) = √100 = 10.'},
+{q:'Modulo di 2i⃗ + j⃗ + 2k⃗?',o:['5','3','9','√5'],a:1,why:'√(4 + 1 + 4) = √9 = 3.'},
+{q:'Il punto B(−3; 2) sta nel quadrante…',o:['I','II','III','IV'],a:1,why:'x negativa e y positiva: secondo quadrante.'},
+{q:'Quando 3 + 4 fa davvero 7?',o:['Sempre','Con frecce perpendicolari','Con stessa direzione e stesso verso','Mai'],a:2,why:'Solo se le frecce sono allineate e puntano dalla stessa parte.'},
+{q:'a⃗ − b⃗ è uguale a…',o:['b⃗ − a⃗','a⃗ + (−b⃗)','−a⃗ + b⃗'],a:1,why:'Sottrarre un vettore vuol dire sommare il suo opposto.'},
+{q:'Una grandezza scalare è descritta da…',o:['un numero con l\'unità','una freccia','due numeri'],a:0,why:'Basta il numero, per esempio 20 °C o 3 kg.'},
+{q:'Il vettore (0; −3) punta…',o:['a destra','in alto','in basso','a sinistra'],a:2,why:'x = 0 e y negativa: verso il basso.'},
+];
+let flashOpen=false;
+function flashUI(box,f,done,{timer=12,note=false}={}){
+  const opts=f.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');
+  box.innerHTML=note
+   ?`<div class="note"><p><b>Domanda flash!</b> ${f.q}</p><div class="o">${opts}</div><p class="why"></p></div>`
+   :`<div class="fq px"><h3>DOMANDA FLASH!</h3><p>${f.q}</p>${timer?`<div class="t"><i style="animation-duration:${timer}s"></i></div>`:''}<div class="o">${opts}</div><p class="why"></p><button class="btn go cont" hidden>Continua ▶</button></div>`;
+  const t0=performance.now();let ans=false;
+  const fin=(i)=>{if(ans)return;ans=true;clearTimeout(to);
+    const bs=box.querySelectorAll('.o button');bs.forEach(b=>b.disabled=true);
+    bs[f.a].classList.add('ok');const ok=i===f.a;if(i>=0&&!ok)bs[i].classList.add('ko');
+    const fast=(performance.now()-t0)/1000<timer/2;
+    let g=0;if(ok){g=10+(fast&&timer?5:0);addXP(g)}
+    box.querySelector('.why').textContent=(i<0?'Tempo scaduto! ':ok?`Giusto! +${g} XP. `:'Non proprio. ')+(f.why||'');
+    const c=box.querySelector('.cont');
+    if(c){c.hidden=false;c.focus();c.onclick=()=>done(ok)}else setTimeout(()=>done(ok),1600);
+    const t=box.querySelector('.t i');if(t)t.style.animationPlayState='paused';
+  };
+  box.querySelectorAll('.o button').forEach(b=>b.onclick=()=>fin(+b.dataset.i));
+  const to=timer?setTimeout(()=>fin(-1),timer*1000):0;
+}
+
+/* ---------- lezioni ---------- */
+const C={cy:'#3fe0f0',or:'#f5a524',gr:'#5cf06a',rd:'#ff6262',pk:'#e39bff',wh:'#ffffff',ye:'#ffe45c'};
+const ar=(id,o,v,c,lab,x={})=>Object.assign({id,o,v,c:C[c]||c,lab},x);
+const len=v=>Math.hypot(v[0],v[1]);
+const fmt=n=>{const r=Math.round(n*100)/100;return String(r).replace('.',',').replace('-','−')};
+const deg=v=>{let a=Math.atan2(v[1],v[0])*180/Math.PI;if(a<0)a+=360;return a};
+const radTxt=d=>{const m={0:'0',30:'π/6',45:'π/4',60:'π/3',90:'π/2',120:'2π/3',135:'3π/4',150:'5π/6',180:'π',210:'7π/6',225:'5π/4',240:'4π/3',270:'3π/2',300:'5π/3',315:'7π/4',330:'11π/6'};const k=Math.round(d);return Math.abs(d-k)<.05&&m[k]?m[k]:fmt(d*Math.PI/180)+' rad'};
+const quad=v=>v[0]===0||v[1]===0?'su un asse':v[0]>0?(v[1]>0?'I quadrante':'IV quadrante'):(v[1]>0?'II quadrante':'III quadrante');
+
+const LESSONS=[
+{t:'1. 3 + 4 = 7?',steps:[
+ {sc:'river',cap:['I <em>VETTORI</em>','spiegati a blocchi'],say:'Questo è <span class=k>Pixel</span>. Vuole attraversare il fiume con la sua barca e arrivare all\'altra riva.',boat:[0,0],arrows:[]},
+ {sc:'river',cap:['Pixel rema a <em>3 b/s</em>','b/s = blocchi al secondo'],say:'Pixel rema dritto verso l\'altra sponda a <span class=k>3 blocchi al secondo</span>. La freccia azzurra lo mostra.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','Pixel: 3 b/s ↑')]},
+ {sc:'river',cap:['Corrente di lato: <u>4 b/s</u>','il fiume spinge verso destra'],say:'Ma il fiume non sta fermo: la corrente spinge la barca di lato a <span class=k>4 blocchi al secondo</span>.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','Pixel: 3 b/s ↑'),ar('c',[0,0],[4,0],'or','Corrente: 4 b/s →',{lp:[0,-.7]})]},
+ {sc:'river',cap:['3 + 4 = 7 ? <s>NON PROPRIO!</s>','in fisica i numeri da soli non bastano'],say:'Se sommi i numeri e basta viene 7. Ma le due spinte vanno in <span class=k>direzioni diverse</span>: non si sommano così.',boat:[0,0],burst:'NON FA 7! ✕',arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,0],[4,0],'or','4',{lp:[0,-.7]})],
+  flash:{q:'Secondo te Pixel va più veloce di 7 b/s, meno di 7 o esattamente 7?',o:['Più di 7','Esattamente 7','Meno di 7'],a:2,why:'Le due spinte non sono allineate, quindi non si sommano per intero. Tra poco vediamo quanto fa.'}},
+ {sc:'river',cap:['Conta <em>QUANTO</em> + <u>DOVE</u>','scalari e vettori'],say:'Una temperatura (20 °C) o una massa (3 kg) si descrivono con un numero: sono <span class=k>grandezze scalari</span>. Velocità, forza e spostamento hanno bisogno anche di una direzione: sono <span class=k>grandezze vettoriali</span>, e si disegnano con frecce.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','vettore'),ar('c',[0,0],[4,0],'or','vettore',{lp:[0,-.7]})],flash:FL[0]}
+]},
+{t:'2. Modulo, direzione, verso',steps:[
+ {sc:'grid',cap:['GUARDA QUESTA <em>FRECCIA</em>','è un vettore'],say:'Un vettore si disegna con una freccia che parte da un punto (la <span class=k>coda</span>) e arriva a un altro (la <span class=k>punta</span>).',arrows:[ar('v',[0,0],[4,3],'gr','v')]},
+ {sc:'grid',cap:['1. <em>MODULO</em>','quanto è lunga'],say:'Il <span class=k>modulo</span> è la lunghezza della freccia. Questa va 4 a destra e 3 in su: il modulo è √(4² + 3²) = <span class=k>5</span>. Si scrive |v| = 5.',arrows:[ar('v',[0,0],[4,3],'gr','|v| = 5')],proj:'v'},
+ {sc:'grid',cap:['2. <u>DIREZIONE</u>','la retta su cui sta'],say:'La <span class=k>direzione</span> è la retta su cui sta la freccia (quella tratteggiata). Tutte le frecce parallele hanno la stessa direzione.',arrows:[ar('v',[0,0],[4,3],'gr','v'),ar('w',[-3,-3],[2,1.5],'wh','stessa direzione',{ghost:1})],line:'v'},
+ {sc:'grid',cap:['3. VERSO','da che parte punta'],say:'Sulla stessa retta una freccia può puntare da due parti: è il <span class=k>verso</span>. La freccia rossa ha stesso modulo e stessa direzione, ma verso opposto: è <span class=k>−v</span>.',arrows:[ar('v',[0,0],[4,3],'gr','v'),ar('m',[0,0],[-4,-3],'rd','−v')],line:'v',flash:FL[2]},
+ {sc:'grid',cap:['PROVA TU!','trascina la punta della freccia'],say:'Trascina la <span class=k>punta</span> della freccia verde e guarda come cambiano modulo, direzione e verso.',arrows:[ar('v',[0,0],[3,2],'gr','v')],drag:['v'],proj:'v',ang:'v',
+  read:A=>{const v=A.v.v;return `Componenti: (${fmt(v[0])}; ${fmt(v[1])}) · Modulo: √(${fmt(v[0])}² + ${fmt(v[1])}²) = <b>${fmt(len(v))}</b> · Angolo con l'asse x: <b>${fmt(deg(v))}°</b> · ${quad(v)}`}}
+]},
+{t:'3. Somma punta-coda',steps:[
+ {sc:'river',cap:['GUARDA QUESTE <em>2 FRECCE</em>','partono entrambe da Pixel'],say:'Ripartiamo dal fiume: la freccia di Pixel (3 su) e quella della corrente (4 a destra).',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','Pixel (3)'),ar('c',[0,0],[4,0],'or','Corrente (4)',{lp:[0,-.7]})],marks:[{p:[0,0],t:'Partenza',d:[-.2,-1]}]},
+ {sc:'river',cap:['METODO <em>PUNTA</em> − <u>CODA</u>!','sposto la 2ª freccia sulla punta della 1ª'],say:'Prendo la freccia arancione e la sposto, senza girarla, finché la sua <span class=k>coda</span> tocca la <span class=k>punta</span> di quella azzurra.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,3],[4,0],'or','4',{o0:[0,0],lp:[0,.6]})],marks:[{p:[4,3],t:'Arrivo',dot:1,d:[0,.7]}],flash:FL[5]},
+ {sc:'river',cap:['La diagonale è la <em>SOMMA</em>!','dalla partenza all\'arrivo'],say:'La freccia verde va dalla partenza all\'arrivo: è la <span class=k>somma</span> dei due vettori, il movimento vero di Pixel.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,3],[4,0],'or','4',{lp:[0,.6]}),ar('s',[0,0],[4,3],'gr','somma ✓',{lp:[.6,-.5]})],marks:[{p:[4,3],t:'Arrivo',dot:1,d:[0,.7]}]},
+ {sc:'river',cap:['TRIANGOLO RETTANGOLO <em>3 − 4 − 5</em>','teorema di Pitagora'],say:'Le frecce formano un triangolo rettangolo. Il modulo della somma è l\'ipotenusa: √(3² + 4²) = √25 = <span class=k>5 b/s</span>. Ecco perché "meno di 7"!',boat:[0,0],tri:{p:[[0,0],[0,3],[4,3]],r:1},arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,3],[4,0],'or','4',{lp:[0,.6]}),ar('s',[0,0],[4,3],'gr','5',{lp:[.5,-.5]})],
+  flash:{q:'E se Pixel remasse a 6 b/s con una corrente di 8 b/s?',o:['14 b/s','10 b/s','2 b/s','48 b/s'],a:1,why:'√(6² + 8²) = √(36 + 64) = √100 = 10.'}},
+ {sc:'river',cap:['Velocità reale: <em>5 b/s</em> ✓','rispetto alla riva'],say:'Pixel quindi non arriva dritto davanti: scende in diagonale e tocca la riva più a destra, a 5 blocchi al secondo.',boat:[0,0],boatTo:[4,3],arrows:[ar('s',[0,0],[4,3],'gr','5 b/s',{lp:[.5,-.5]})],marks:[{p:[4,3],t:'Arrivo',dot:1,d:[0,.7]}]},
+ {sc:'river',cap:['Regola del <em>PARALLELOGRAMMA</em>','stesso risultato'],say:'Altro modo: lascio le due frecce attaccate nella coda e completo il <span class=k>parallelogramma</span> (righe tratteggiate). La somma è la diagonale che parte dalla coda comune.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,0],[4,0],'or','4',{lp:[0,-.7]}),ar('p2',[4,0],[0,3],'cy','',{ghost:1}),ar('c2',[0,3],[4,0],'or','',{ghost:1}),ar('s',[0,0],[4,3],'gr','somma',{lp:[.6,-.5]})]}
+]},
+{t:'4. Vettori opposti',steps:[
+ {sc:'river',cap:['CONTROCORRENTE','Pixel rema verso sinistra'],say:'Ora Pixel rema <span class=k>contro la corrente</span>, verso sinistra, a 4 b/s.',boat:[4,1.4],arrows:[ar('p',[4,1.4],[-4,0],'cy','← Pixel: 4 b/s',{lp:[0,.7]})],marks:[{p:[4,3.4],t:'Riva (punto fisso)',d:[0,.2]}]},
+ {sc:'river',cap:['<em>4</em> CONTRO <u>4</u>!','Pixel ← 4 b/s · fiume 4 b/s →'],say:'Il fiume però spinge verso destra, sempre a 4 b/s. Stessa direzione, stesso modulo, <span class=k>verso opposto</span>.',boat:[4,1.4],arrows:[ar('p',[4,1.4],[-4,0],'cy','← Pixel: 4 b/s',{lp:[0,.7]}),ar('c',[4,1.4],[4,0],'or','Fiume: 4 b/s →',{lp:[0,.7]})]},
+ {sc:'river',cap:['LE FRECCE SI ANNULLANO: <s>0 b/s</s>','vettori uguali e opposti'],say:'Le due frecce si annullano: 4 b/s (←) + 4 b/s (→) = <span class=k>0 b/s</span>. Pixel rema come un matto ma resta fermo rispetto alla riva!',boat:[4,1.4],burst:'SI ANNULLANO! (0 b/s)',arrows:[ar('p',[4,1.4],[-4,0],'cy','',{}),ar('c',[4,1.4],[4,0],'or','')],flash:FL[16]},
+ {sc:'river',cap:['Quando 3 + 4 fa <em>davvero 7</em>','stessa direzione e stesso verso'],say:'Se invece Pixel rema <span class=k>a favore di corrente</span>, le frecce si mettono in fila: 3 + 4 = 7 b/s. Solo qui i moduli si sommano così.',boat:[1,1.4],boatTo:[8,1.4],arrows:[ar('p',[1,1.4],[3,0],'cy','3',{lp:[0,.7]}),ar('c',[4,1.4],[4,0],'or','4',{lp:[0,.7]}),ar('s',[1,.2],[7,0],'gr','7 b/s',{lp:[0,-.6]})],flash:FL[20]},
+ {sc:'grid',cap:['SOTTRARRE = sommare <em>L\'OPPOSTO</em>','a − b = a + (−b)'],say:'Per fare <span class=k>a − b</span> giro b (diventa −b) e lo sommo ad a col metodo punta-coda. Qui a = (4; 1), b = (1; −2), quindi a − b = (3; 3).',arrows:[ar('a',[0,0],[4,1],'cy','a'),ar('b',[0,0],[1,-2],'or','b',{ghost:1}),ar('mb',[4,1],[-1,2],'rd','−b'),ar('d',[0,0],[3,3],'gr','a − b',{lp:[-.9,.3]})],flash:FL[21]}
+]},
+{t:'5. Componenti e versori',steps:[
+ {sc:'grid',cap:['I VERSORI <em>i</em> e <u>j</u>','frecce lunghe 1'],say:'Sugli assi mettiamo due frecce speciali lunghe 1: <span class=k>i</span> sull\'asse x e <span class=k>j</span> sull\'asse y. Si chiamano <span class=k>versori</span>.',arrows:[ar('i',[0,0],[1,0],'rd','i',{lp:[0,-.5]}),ar('j',[0,0],[0,1],'gr','j',{lp:[-.5,0]})]},
+ {sc:'grid',cap:['3 passi <em>i</em> + 4 passi <u>j</u>','v = 3i + 4j'],say:'Per arrivare al punto (3; 4) faccio 3 passi i e poi 4 passi j. Quindi <span class=k>v = 3i + 4j</span>.',arrows:[0,1,2].map(k=>ar('i'+k,[k,0],[1,0],'rd','')).concat([0,1,2,3].map(k=>ar('j'+k,[3,k],[0,1],'gr',''))).concat([ar('v',[0,0],[3,4],'ye','v = 3i + 4j',{lp:[-1.6,.2]})])},
+ {sc:'grid',cap:['LE <em>COMPONENTI</em>','v = (3; 4)'],say:'I numeri 3 e 4 sono le <span class=k>componenti</span> di v. Si scrive anche v = (3; 4). Il modulo è √(3² + 4²) = 5.',arrows:[ar('v',[0,0],[3,4],'ye','v = (3; 4)')],proj:'v',flash:FL[15]},
+ {sc:'grid',cap:['SOMMA <em>per componenti</em>','(1; 3) + (4; −1) = (5; 2)'],say:'Con le componenti la somma è facile: <span class=k>x con x, y con y</span>. (1; 3) + (4; −1) = (1 + 4; 3 − 1) = (5; 2). Il disegno punta-coda dà lo stesso risultato.',arrows:[ar('a',[0,0],[1,3],'cy','a'),ar('b',[1,3],[4,-1],'or','b'),ar('s',[0,0],[5,2],'gr','a + b = (5; 2)',{lp:[.4,-.6]})],flash:FL[4]},
+ {sc:'grid',cap:['<em>k</em> · v','allunga, accorcia, gira'],say:'Moltiplicare per un numero k: con k = 2 la freccia raddoppia, con k = −1 si gira. Si moltiplicano tutte le componenti: 2 · (2; 1) = (4; 2).',arrows:[ar('a',[0,-.3],[2,1],'cy','a'),ar('a2',[0,.7],[4,2],'gr','2a',{lp:[-.4,.6]}),ar('am',[0,-.3],[-2,-1],'rd','−a')],flash:FL[6]},
+ {sc:'grid',cap:['PROVA TU!','trascina le punte di a e b'],say:'Trascina le punte di <span class=k>a</span> (azzurra) e <span class=k>b</span> (arancione): la somma verde si aggiorna da sola.',arrows:[ar('a',[0,0],[2,1],'cy','a'),ar('b',[2,1],[1,2],'or','b')],chain:[['b','a']],sum:{id:'s',of:['a','b'],c:C.gr},drag:['a','b'],
+  read:A=>{const a=A.a.v,b=A.b.v;return `a = (${fmt(a[0])}; ${fmt(a[1])}) · b = (${fmt(b[0])}; ${fmt(b[1])}) · a + b = (<b>${fmt(a[0]+b[0])}; ${fmt(a[1]+b[1])}</b>) · |a + b| = ${fmt(len([a[0]+b[0],a[1]+b[1]]))}`}}
+]},
+{t:'6. Coordinate polari',steps:[
+ {sc:'grid',cap:['<em>MODULO</em> e <u>ANOMALIA</u>','P[r; α]'],say:'Un punto si può trovare anche così: quanto è lontano dall\'origine (il <span class=k>modulo r</span>) e di che angolo devo girare dall\'asse x in senso antiorario (l\'<span class=k>anomalia α</span>). Qui P[3; π/4].',arrows:[ar('v',[0,0],[3*Math.SQRT1_2,3*Math.SQRT1_2],'ye','r = 3')],ang:'v'},
+ {sc:'grid',cap:['DA POLARI A <em>CARTESIANE</em>','x = r cos α · y = r sin α'],say:'Esempio del libro: A[2; π/3]. Nel triangolo rettangolo: x = 2 · cos(π/3) = 2 · ½ = <span class=k>1</span>, y = 2 · sin(π/3) = 2 · √3/2 = <span class=k>√3</span>. Quindi A(1; √3).',arrows:[ar('v',[0,0],[1,Math.sqrt(3)],'ye','r = 2',{lp:[-.7,0]})],ang:'v',proj:'v',flash:FL[7]},
+ {sc:'grid',cap:['DA CARTESIANE A <em>POLARI</em>','r = √(x² + y²) · tan α = y/x'],say:'B(−2√3; 2): r = √(12 + 4) = <span class=k>4</span>. tan α = 2/(−2√3) = −√3/3, che dà 5π/6 oppure 11π/6. B ha x negativa e y positiva, quindi è nel II quadrante: <span class=k>α = 5π/6</span> (150°).',arrows:[ar('v',[0,0],[-2*Math.sqrt(3),2],'ye','r = 4',{lp:[0,.6]})],ang:'v',proj:'v',flash:FL[19]},
+ {sc:'grid',cap:['PROVA TU!','trascina il punto e leggi r e α'],say:'Trascina la punta. Guarda come <span class=k>α</span> dipende dal quadrante: la tangente da sola non basta.',arrows:[ar('v',[0,0],[-3,-2],'ye','P')],drag:['v'],ang:'v',proj:'v',
+  read:A=>{const v=A.v.v,d=deg(v);return `P(${fmt(v[0])}; ${fmt(v[1])}) → r = <b>${fmt(len(v))}</b> · α = <b>${fmt(d)}°</b> = ${radTxt(d)} · ${quad(v)}`},flash:FL[9]},
+ {sc:'grid',cap:['UN GIRO IN PIÙ','[r; α] e [r; α + 2kπ]'],say:'Se giro di un altro giro completo arrivo nello stesso punto: [r; α] e [r; α + 2kπ] sono lo stesso punto. Per convenzione si usa l\'<span class=k>argomento principale</span>, con 0 ≤ α < 2π.',arrows:[ar('v',[0,0],[1,Math.sqrt(3)],'ye','[2; π/3] = [2; 7π/3]',{lp:[0,.6]})],ang:'v',spin:1,flash:FL[11]},
+ {sc:'grid',cap:['DISTANZA TRA <em>DUE PUNTI</em>','teorema del coseno'],say:'A[3; 0] e B[4; π/2]: AB = √(r₁² + r₂² − 2r₁r₂ cos(α₂ − α₁)) = √(9 + 16 − 24 · cos(π/2)) = √25 = <span class=k>5</span>. Con l\'angolo retto il teorema del coseno diventa Pitagora!',arrows:[ar('a',[0,0],[3,0],'cy','A[3; 0]',{lp:[0,-.6]}),ar('b',[0,0],[0,4],'or','B[4; π/2]',{lp:[-1.4,0]}),ar('d',[3,0],[-3,4],'gr','AB = 5',{lp:[.9,.3],nohead:1})]}
+]},
+{t:'7. Vettori nello spazio',steps:[
+ {sc:'space',cap:['TRE ASSI: <em>x</em>, <u>y</u>, z','nello spazio'],say:'Nello spazio aggiungiamo l\'asse <span class=k>z</span> (la quota) e un terzo versore, <span class=k>k</span>. Un punto ha tre coordinate: P(x; y; z).',arrows:[ar('i',[0,0,0],[1,0,0],'rd','i'),ar('j',[0,0,0],[0,1,0],'gr','j'),ar('k',[0,0,0],[0,0,1],'cy','k')]},
+ {sc:'space',cap:['v = <em>2i</em> + <u>2j</u> + k','come la diagonale di una scatola'],say:'Il vettore v = 2i + 2j + k va 2 lungo x, 2 lungo y e 1 in su. È la diagonale della "scatola" tratteggiata.',box:[2,2,1],arrows:[ar('v',[0,0,0],[2,2,1],'ye','v')]},
+ {sc:'space',cap:['MODULO nello spazio','√(x² + y² + z²)'],say:'Il modulo si calcola come nel piano, con un quadrato in più: |v| = √(2² + 2² + 1²) = √9 = <span class=k>3</span>.',box:[2,2,1],arrows:[ar('v',[0,0,0],[2,2,1],'ye','|v| = 3')],flash:FL[18]}
+]}
+];
+
+const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1;
+function size(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+new ResizeObserver(size).observe(cv);size();
+
+/* texture a pixel */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function tex(pal,s=1){seed=s*999+3;const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=pal[Math.floor(rnd()*pal.length)];g.fillRect(x,y,1,1)}return c}
+const T={grass:tex(['#5fa03a','#6cb043','#579433','#73b847','#5fa03a'],1),sand:tex(['#dbd3a0','#e3dcab','#cfc690','#dbd3a0'],2),
+ water:[1,2,3].map(i=>tex(['#3f76e4','#4a80ec','#3b6fd8','#4a80ec','#5b8ff0'],10+i)),plank:tex(['#a0743f','#8f6535','#b0824b','#a0743f'],4),
+ leaf:tex(['#3d7a22','#4a8f2a','#326619','#4a8f2a'],5),log:tex(['#6b4a26','#5a3d1f','#7a5630'],6),roof:tex(['#7a4a2a','#6b3f22','#8a5532'],8),stone:tex(['#8a8a8a','#7a7a7a','#9a9a9a','#848484'],7)};
+
+let L=0,S=0,t0=0,live={},prevIds=new Set(),parts=[],auto=false,seenFlash=new Set(),drag=null,maxSeen={};
+const st=()=>LESSONS[L].steps[S];
+let U=40,AX=2,AY=3.4,OX=0,OY=0;
+function geom(sc){
+  if(sc==='river'){U=H/10;const ww=W/U;AX=Math.max(1.6,Math.min(ww/2-4,4));AY=3.4}
+  else if(sc==='grid'){U=Math.min(W/(W<520?11.5:15),H/12);OX=W/2;OY=H*.64}
+  else{U=Math.min(W,H)/6.4;OX=W*.5;OY=H*.74}
+}
+function S2(p,sc){
+  if(sc==='river')return[(AX+p[0])*U,H-(AY+p[1])*U];
+  if(sc==='grid')return[OX+p[0]*U,OY-p[1]*U];
+  const[x,y,z]=[p[0],p[1],p[2]||0];return[OX+(y-.62*x)*U,OY-(z-.42*x+.12*y)*U];
+}
+function W2(sx,sy,sc){if(sc==='river')return[sx/U-AX,(H-sy)/U-AY];return[(sx-OX)/U,(OY-sy)/U]}
+function block(t,x,y,w=1,h=1){ctx.drawImage(t,Math.floor(x),Math.floor(y),Math.ceil(w*U)+1,Math.ceil(h*U)+1)}
+
+function drawRiver(now){
+  const cols=Math.ceil(W/U)+1;
+  for(let gy=0;gy<10;gy++){const yy=H-(gy+1)*U;
+    for(let gx=0;gx<cols;gx++){let t=gy<2||gy>7?T.grass:gy===2||gy===7?T.sand:T.water[(gx*7+gy*3+Math.floor(now/500))%3];block(t,gx*U,yy)}}
+  ctx.strokeStyle='#ffffff55';ctx.lineWidth=Math.max(2,U*.06);
+  for(let i=0;i<9;i++){const x=((i*173+now*.03*U/40)%(W+60))-30,y=H-(3.3+(i*.47)%3.6)*U;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+U*.5,y);ctx.stroke()}
+  // casa e alberi sulla riva in alto
+  const hx=AX*U-U*1.2,hy=H-10*U;block(T.roof,hx-U*.3,hy+U*.4,3.6,.7);block(T.plank,hx,hy+U*1.1,3,1.4);
+  ctx.fillStyle='#ffe27a';ctx.fillRect(hx+U*.4,hy+U*1.4,U*.5,U*.45);ctx.fillRect(hx+U*2.1,hy+U*1.4,U*.5,U*.45);ctx.fillStyle='#5a3d1f';ctx.fillRect(hx+U*1.25,hy+U*1.6,U*.5,U*.9);
+  for(const tx of [hx+U*5.5,W-U*1.6]){block(T.log,tx+U*.35,hy+U*1.2,.4,1.2);block(T.leaf,tx-U*.2,hy+U*.1,1.5,1.2)}
+  block(T.plank,(AX-1.2)*U,H-2.2*U,1.4,.6);
+}
+function drawGrid(sc){
+  const c0=-Math.ceil(OX/U)-1,c1=Math.ceil((W-OX)/U)+1,r0=-Math.ceil((H-OY)/U)-1,r1=Math.ceil(OY/U)+1;
+  for(let gx=c0;gx<c1;gx++)for(let gy=r0;gy<r1;gy++)block(T.grass,OX+gx*U,OY-(gy+1)*U);
+  if(sc==='grid'){ctx.strokeStyle='#00000030';ctx.lineWidth=1;ctx.beginPath();for(let gx=c0;gx<c1;gx++){ctx.moveTo(OX+gx*U+.5,0);ctx.lineTo(OX+gx*U+.5,H)}for(let gy=r0;gy<r1;gy++){ctx.moveTo(0,OY-gy*U+.5);ctx.lineTo(W,OY-gy*U+.5)}ctx.stroke();
+    axis([0,OY],[W,OY],'x');axis([OX,H],[OX,0],'y');
+    ctx.font=`${Math.round(U*.3)}px "Pixelify Sans",monospace`;ctx.fillStyle='#fff';ctx.textAlign='center';
+    for(let k=c0+1;k<c1-1;k++)if(k&&k%2===0)shadowText(String(k),OX+k*U,OY+U*.45);
+    for(let k=r0+1;k<r1-1;k++)if(k&&k%2===0)shadowText(String(k),OX-U*.35,OY-k*U+U*.1);
+  }else{
+    const ax=[[[0,0,0],[3.2,0,0],'x'],[[0,0,0],[0,3.4,0],'y'],[[0,0,0],[0,0,2.4],'z']];
+    for(const[a,b,l]of ax){const p=S2(a,'space'),q=S2(b,'space');axis(p,q,l)}
+    const bx=st().box;if(bx){const[x,y,z]=bx,P=(a,b,c)=>S2([a,b,c],'space');
+      ctx.setLineDash([U*.12,U*.1]);ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;
+      const E=[[[x,0,0],[x,y,0]],[[0,y,0],[x,y,0]],[[x,y,0],[x,y,z]],[[x,0,0],[x,0,z]],[[0,y,0],[0,y,z]],[[0,0,z],[x,0,z]],[[0,0,z],[0,y,z]],[[x,0,z],[x,y,z]],[[0,y,z],[x,y,z]]];
+      ctx.beginPath();for(const[a,b]of E){const p=P(...a),q=P(...b);ctx.moveTo(...p);ctx.lineTo(...q)}ctx.stroke();ctx.setLineDash([])}
+  }
+}
+function shadowText(t,x,y){const f=ctx.fillStyle;ctx.fillStyle='#000a';ctx.fillText(t,x+2,y+2);ctx.fillStyle=f;ctx.fillText(t,x,y)}
+function axis(p,q,l){ctx.lineCap='butt';ctx.strokeStyle='#222';ctx.lineWidth=U*.2+4;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.strokeStyle='#9a9a9a';ctx.lineWidth=U*.2;ctx.stroke();
+  const a=Math.atan2(q[1]-p[1],q[0]-p[0]);ctx.font=`700 ${Math.round(U*.45)}px "Pixelify Sans",monospace`;ctx.fillStyle='#fff';ctx.textAlign='center';
+  const lx=q[0]-Math.cos(a)*U*.6+(l==='x'?0:U*.45),ly=q[1]-Math.sin(a)*U*.6+(l==='x'?-U*.35:0);shadowText(l,Math.min(Math.max(lx,14),W-14),Math.max(ly,U*.6))}
+
+function arrowDraw(a,sc,g,alpha=1){
+  if(g<=0)return;const dim=sc==='space'?3:2;
+  const tip=a.o.map((x,i)=>x+(a.v[i]||0)*g);if(dim===2&&len([a.v[0]*g,a.v[1]*g])<.01)return;
+  const p=S2(a.o,sc),q=S2(tip,sc),ang=Math.atan2(q[1]-p[1],q[0]-p[0]),L2=Math.hypot(q[0]-p[0],q[1]-p[1]),hw=Math.min(U*.5,L2*.6),lw=Math.max(4,U*.17);
+  ctx.globalAlpha=alpha;ctx.lineCap='square';
+  const e=[q[0]-Math.cos(ang)*hw*.8,q[1]-Math.sin(ang)*hw*.8];
+  const line=(w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...(a.nohead?q:e));ctx.stroke()};
+  line(lw+5,'#111');line(lw,a.c);
+  if(!a.nohead){ctx.beginPath();ctx.moveTo(...q);ctx.lineTo(q[0]-Math.cos(ang-.5)*hw,q[1]-Math.sin(ang-.5)*hw);ctx.lineTo(q[0]-Math.cos(ang+.5)*hw,q[1]-Math.sin(ang+.5)*hw);ctx.closePath();ctx.fillStyle=a.c;ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.stroke();ctx.fill()}
+  ctx.globalAlpha=1;
+  if(a.lab&&g>.95){const m=[(p[0]+q[0])/2,(p[1]+q[1])/2],n=[-Math.sin(ang),Math.cos(ang)];let lp=a.lp?[a.lp[0]*U,-a.lp[1]*U]:[n[0]*U*.6*(n[1]>0?-1:1),n[1]*U*.6*(n[1]>0?-1:1)];
+    if(!a.lp&&sc!=='river'&&Math.abs(n[1])<.3)lp=[U*.4*(n[0]>0?1:-1)*(Math.abs(n[0])),-U*.4];
+    tag(a.lab,m[0]+lp[0],m[1]+lp[1],a.c)}
+}
+function tag(t,x,y,c){ctx.font=`600 ${Math.max(13,Math.round(U*.34))}px "Pixelify Sans",monospace`;const w=ctx.measureText(t).width+12,h=Math.max(13,U*.34)+10;
+  x=Math.min(Math.max(x,w/2+4),W-w/2-4);y=Math.min(Math.max(y,h/2+4),H-h/2-4);
+  ctx.fillStyle='#000000b8';ctx.fillRect(x-w/2,y-h/2,w,h);ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);ctx.textBaseline='alphabetic'}
+
+function drawBoat(p){
+  const[x,y]=S2(p,'river'),u=U;ctx.save();ctx.translate(x,y+Math.sin(performance.now()/300)*u*.04);
+  ctx.fillStyle='#00000040';ctx.fillRect(-u*.55+4,-u*.75+6,u*1.1,u*1.5);
+  ctx.strokeStyle='#4a3218';ctx.lineWidth=u*.08;ctx.beginPath();ctx.moveTo(-u*1.15,-u*.25);ctx.lineTo(u*1.15,u*.05);ctx.stroke();
+  ctx.fillStyle='#c9a26a';ctx.fillRect(-u*1.3,-u*.36,u*.3,u*.24);ctx.fillRect(u*1,-u*.06,u*.3,u*.24);
+  ctx.drawImage(T.plank,-u*.55,-u*.75,u*1.1,u*1.5);ctx.strokeStyle='#4a3218';ctx.lineWidth=3;ctx.strokeRect(-u*.55,-u*.75,u*1.1,u*1.5);
+  ctx.fillStyle='#d64534';ctx.fillRect(-u*.36,-u*.3,u*.72,u*.62);ctx.fillStyle='#a8301f';ctx.fillRect(-u*.36,u*.18,u*.72,u*.14);
+  ctx.fillStyle='#e9b98a';ctx.fillRect(-u*.25,-u*.62,u*.5,u*.42);ctx.fillStyle='#f4c430';ctx.fillRect(-u*.27,-u*.66,u*.54,u*.2);ctx.fillRect(-u*.27,-u*.5,u*.12,u*.1);
+  ctx.fillStyle='#222';ctx.fillRect(-u*.14,-u*.38,u*.07,u*.07);ctx.fillRect(u*.07,-u*.38,u*.07,u*.07);
+  ctx.restore();
+}
+const ease=k=>k<=0?0:k>=1?1:1-Math.pow(1-k,3);
+
+function frame(now){
+  const s=st(),sc=s.sc,el=now-t0;geom(sc);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
+  if(sc==='river')drawRiver(now);else drawGrid(sc);
+  // catena e somma
+  for(const[b,a]of s.chain||[]){live[b].o=[live[a].o[0]+live[a].v[0],live[a].o[1]+live[a].v[1]]}
+  const arrs=s.arrows.map(a=>live[a.id]);
+  if(s.sum){const[a,b]=s.sum.of.map(i=>live[i]);arrs.push({id:s.sum.id,o:a.o,v:[a.v[0]+b.v[0],a.v[1]+b.v[1]],c:s.sum.c,lab:'a + b',lp:[.6,-.5]})}
+  // linea di direzione
+  if(s.line){const a=live[s.line],n=len(a.v),d=[a.v[0]/n,a.v[1]/n],p=S2([a.o[0]-d[0]*20,a.o[1]-d[1]*20],sc),q=S2([a.o[0]+d[0]*20,a.o[1]+d[1]*20],sc);
+    ctx.setLineDash([U*.25,U*.18]);ctx.strokeStyle='#ffffffb0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.setLineDash([])}
+  // triangolo
+  if(s.tri){const k=ease((el-1200)/600);if(k>0){ctx.globalAlpha=k;ctx.fillStyle='#3fe0f040';ctx.beginPath();s.tri.p.forEach((p,i)=>{const q=S2(p,sc);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.fill();
+    const r=S2(s.tri.p[s.tri.r],sc);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(r[0],r[1],U*.35,U*.35);tag('90°',r[0]+U*.75,r[1]+U*.3,C.ye);ctx.globalAlpha=1}}
+  // proiezioni
+  if(s.proj){const a=live[s.proj],t=[a.o[0]+a.v[0],a.o[1]+a.v[1]],q=S2(t,sc),px=S2([t[0],0],sc),py=S2([0,t[1]],sc),k=ease((el-700)/500);
+    if(k>0){ctx.globalAlpha=k;ctx.setLineDash([6,6]);ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(...q);ctx.lineTo(...px);ctx.moveTo(...q);ctx.lineTo(...py);ctx.stroke();ctx.setLineDash([]);
+      tag('x = '+fmt(t[0]),px[0],px[1]+(t[1]>=0?U*.55:-U*.55),'#ff9a9a');tag('y = '+fmt(t[1]),py[0]+(t[0]>=0?-U*1.1:U*1.1),py[1],'#9aff9a');ctx.globalAlpha=1}}
+  // angolo
+  if(s.ang){const a=live[s.ang];let d=deg(a.v)*Math.PI/180;if(s.spin)d+=2*Math.PI*ease((el-800)/2200);const o=S2(a.o,sc),r=U*.9,k=ease((el-500)/900);
+    if(k>0){ctx.strokeStyle=C.rd;ctx.lineWidth=4;ctx.beginPath();const steps=60;for(let i=0;i<=steps;i++){const t=d*k*i/steps,x=o[0]+Math.cos(t)*r*(1+(s.spin?t/(2*Math.PI)*.35:0)),y=o[1]-Math.sin(t)*r*(1+(s.spin?t/(2*Math.PI)*.35:0));i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+      const m=d*k/2;if(k>.95)tag('α = '+fmt(deg(a.v))+'°',o[0]+Math.cos(m)*r*1.9,o[1]-Math.sin(m)*r*1.9+U*.5,C.rd)}}
+  // frecce
+  arrs.forEach((a,i)=>{const def=s.arrows.find(x=>x.id===a.id)||{};let g=1,o=a.o;
+    if(!prevIds.has(a.id)&&!drag)g=reduce?1:ease((el-300-i*350)/700);
+    if(def.o0){const k=reduce?1:ease((el-500)/1000);o=a.o.map((x,j)=>def.o0[j]+(x-def.o0[j])*k);g=prevIds.has(a.id)?1:g}
+    arrowDraw(Object.assign({},a,{o}),sc,g,a.ghost?.45:1)});
+  if(sc==='river'){let b=s.boat;if(s.boatTo){const k=reduce?1:ease((el-900)/2600);b=[b[0]+(s.boatTo[0]-b[0])*k,b[1]+(s.boatTo[1]-b[1])*k]}drawBoat(b)}
+  for(const m of s.marks||[]){const p=S2(m.p,sc),k=ease((el-900)/400);if(k<=0)continue;ctx.globalAlpha=k;if(m.dot){ctx.fillStyle=C.gr;ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],U*.22,0,7);ctx.fill();ctx.stroke()}
+    tag(m.t,p[0]+(m.d?m.d[0]*U:0),p[1]-(m.d?m.d[1]*U:0),'#9aff9a');ctx.globalAlpha=1}
+  if(s.burst){const k=(el-500)/1000;for(const q of parts){const tt=Math.max(0,k);ctx.fillStyle=q.c;const x=q.x+q.vx*tt*U,y=q.y+q.vy*tt*U+tt*tt*U*2;ctx.globalAlpha=Math.max(0,1-tt*.6);ctx.fillRect(x,y,U*.22,U*.22)}ctx.globalAlpha=1;
+    if(el>500){const p=S2(s.boat,sc);tag(s.burst,p[0],p[1]-U*1.6,C.rd)}}
+  if(auto&&!flashOpen&&!drag&&el>(s.dur||7500)){if(S<LESSONS[L].steps.length-1)go(S+1);else{auto=false;$('#auto').textContent='▶ Auto'}}
+  requestAnimationFrame(frame);
+}
+
+function go(n,lesson=L){
+  const same=lesson===L&&n===S+1;prevIds=same?new Set(st().arrows.map(a=>a.id)):new Set();
+  L=lesson;S=n;const s=st();t0=performance.now();live={};
+  for(const a of s.arrows)live[a.id]={id:a.id,o:a.o.slice(),v:a.v.slice(),c:a.c,lab:a.lab,lp:a.lp,ghost:a.ghost,nohead:a.nohead};
+  maxSeen[L]=Math.max(maxSeen[L]||0,S);
+  const cap=$('#cap');cap.innerHTML=`<b>${s.cap[0]}</b><span>${s.cap[1]}</span>`;cap.classList.remove('pop');void cap.offsetWidth;cap.classList.add('pop');
+  $('#say').innerHTML=s.say;cv.style.touchAction=s.drag?'none':'';
+  parts=[];if(s.burst){geom(s.sc);const p=S2(s.boat,s.sc);for(let i=0;i<22;i++)parts.push({x:p[0],y:p[1],vx:(rnd()-.5)*6,vy:-rnd()*4,c:['#ff4040','#ffd02a','#ff8a2a'][i%3]})}
+  readout();
+  $('#dots').innerHTML=LESSONS[L].steps.map((_,i)=>`<i class="${i===S?'on':i<=maxSeen[L]?'seen':''}"></i>`).join('');
+  $('#prev').disabled=S===0;$('#next').textContent=S===LESSONS[L].steps.length-1?(L<LESSONS.length-1?'Prossima lezione ▶':'Fine ✓'):'Avanti ▶';
+  document.querySelectorAll('#lessons button').forEach((b,i)=>b.classList.toggle('on',i===L));
+  if(s.drag&&auto){auto=false;$('#auto').textContent='▶ Auto'}
+  const key=L+'-'+S;$('#flash').hidden=true;flashOpen=false;
+  if(s.flash&&!seenFlash.has(key)){setTimeout(()=>{if(L+'-'+S!==key)return;seenFlash.add(key);flashOpen=true;const f=$('#flash');f.hidden=false;flashUI(f,s.flash,()=>{f.hidden=true;flashOpen=false;t0=performance.now()-2000})},reduce?300:2600)}
+  if(S===LESSONS[L].steps.length-1&&!done[L]){done[L]=1;addXP(20);renderLessons()}
+}
+function readout(){const s=st();$('#read').innerHTML=s.read?s.read(live):''}
+function renderLessons(){$('#lessons').innerHTML=LESSONS.map((l,i)=>`<button class="btn${done[i]?' done':''}" data-l="${i}">${l.t}</button>`).join('');
+  document.querySelectorAll('#lessons button').forEach(b=>b.onclick=()=>go(0,+b.dataset.l));document.querySelectorAll('#lessons button').forEach((b,i)=>b.classList.toggle('on',i===L))}
+renderLessons();
+$('#next').onclick=()=>{if(S<LESSONS[L].steps.length-1)go(S+1);else if(L<LESSONS.length-1)go(0,L+1);else{$('#say').innerHTML='Hai finito tutte le lezioni! Passa agli <span class=k>esercizi sul quaderno</span> o alla <span class=k>sfida flash</span>.'}};
+$('#prev').onclick=()=>{if(S>0)go(S-1)};
+$('#rep').onclick=()=>{prevIds=new Set();const k=L+'-'+S;seenFlash.delete(k);go(S)};
+$('#auto').onclick=()=>{auto=!auto;$('#auto').textContent=auto?'❚❚ Pausa':'▶ Auto';t0=performance.now()-3000};
+// trascinamento
+function evPos(e){const r=cv.getBoundingClientRect();return W2(e.clientX-r.left,e.clientY-r.top,st().sc)}
+cv.addEventListener('pointerdown',e=>{const s=st();if(!s.drag)return;const p=evPos(e);let best=null,bd=1.2;
+  for(const id of s.drag){const a=live[id],t=[a.o[0]+a.v[0],a.o[1]+a.v[1]],d=Math.hypot(t[0]-p[0],t[1]-p[1]);if(d<bd){bd=d;best=id}}
+  if(best){drag=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const p=evPos(e),a=live[drag];let v=[Math.round(p[0]-a.o[0]),Math.round(p[1]-a.o[1])];
+  v=[Math.max(-6,Math.min(6,v[0])),Math.max(-4,Math.min(4,v[1]))];if(v[0]===0&&v[1]===0)return;if(v[0]!==a.v[0]||v[1]!==a.v[1]){a.v=v;readout()}});
+const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+document.fonts&&document.fonts.ready.then(()=>{});
+go(0,0);requestAnimationFrame(frame);
+
+/* ---------- esercizi ---------- */
+const V=s=>`<span class="v">${s}</span>`;
+const fig=(vs,r=[-1,9,-1,9])=>({vs,r});
+const EX=[
+{lv:'facile',t:`Pixel rema a 6 b/s verso l'altra riva. La corrente lo spinge di lato a 8 b/s. Con che velocità si muove rispetto alla riva?`,a:[{l:'v =',x:10,u:'b/s'}],h:'Le due frecce sono perpendicolari: pensa a un triangolo rettangolo.',
+ s:['Le due velocità sono perpendicolari (90°).','Punta-coda → triangolo rettangolo con cateti 6 e 8.','v = √(6² + 8²)','v = √(36 + 64) = √100','v = 10 b/s'],f:{at:2,q:'Che teorema uso adesso?',o:['Talete','Pitagora','Euclide'],a:1,why:'Triangolo rettangolo: Pitagora.'},
+ g:fig([[0,0,0,6,'#0e7fb0','6'],[0,6,8,0,'#d97706','8'],[0,0,8,6,'#15803d','v']])},
+{lv:'facile',t:`Pixel rema controcorrente a 7 b/s. Il fiume scorre a 3 b/s nel verso opposto. Quanto vale la velocità risultante?`,a:[{l:'v =',x:4,u:'b/s'}],h:'Stessa direzione, versi opposti: i moduli non si sommano.',
+ s:['Stessa direzione, versi opposti.','Sottraggo i moduli: 7 − 3','v = 4 b/s, nel verso di Pixel (vince il più grande)'],f:{at:1,q:'Con versi opposti i moduli…',o:['si sommano','si sottraggono','si moltiplicano'],a:1,why:'Una spinta "mangia" l\'altra.'},
+ g:fig([[8,5,-7,0,'#0e7fb0','7'],[1,3,3,0,'#d97706','3'],[8,1,-4,0,'#15803d','4']])},
+{lv:'facile',t:`Due amici spingono un carrello pieno di blocchi nella stessa direzione e nello stesso verso, con forze di 5 N e 2 N. Quanto vale la forza totale?`,a:[{l:'F =',x:7,u:'N'}],h:'Frecce allineate e nello stesso verso.',
+ s:['Stessa direzione e stesso verso:','i moduli si sommano.','F = 5 + 2 = 7 N'],g:fig([[0,4,5,0,'#0e7fb0','5'],[5,4,2,0,'#d97706','2'],[0,2,7,0,'#15803d','7']])},
+{lv:'facile',t:`${V('a')} = (2; 3) e ${V('b')} = (4; −1). Calcola ${V('s')} = ${V('a')} + ${V('b')}.`,a:[{l:'s<sub>x</sub> =',x:6},{l:'s<sub>y</sub> =',x:2}],h:'Somma x con x e y con y.',
+ s:['Sommo le componenti x: 2 + 4 = 6','Sommo le componenti y: 3 + (−1) = 2','s = (6; 2)'],g:fig([[0,0,2,3,'#0e7fb0','a'],[2,3,4,-1,'#d97706','b'],[0,0,6,2,'#15803d','s']])},
+{lv:'facile',t:`Calcola il modulo di ${V('v')} = (−6; 8).`,a:[{l:'|v| =',x:10}],h:'|v| = √(x² + y²). Attenzione al segno del quadrato.',
+ s:['|v| = √((−6)² + 8²)','(−6)² = 36, perché meno per meno fa più','|v| = √(36 + 64) = √100','|v| = 10'],f:{at:1,q:'(−6)² vale…',o:['−36','36','12'],a:1,why:'(−6)·(−6) = +36.'},g:fig([[7,0,-6,8,'#15803d','v']],[-1,9,-1,9])},
+{lv:'medio',t:`${V('v')} = 3${V('i')} − 4${V('j')}. Scrivi le componenti di 2${V('v')} e calcola il modulo di ${V('v')}.`,a:[{l:'2v: x =',x:6},{l:'y =',x:-8},{l:'|v| =',x:5}],h:'Il numero davanti a i è la x, quello davanti a j è la y.',
+ s:['v = (3; −4)','2v = (2·3; 2·(−4)) = (6; −8)','|v| = √(3² + (−4)²) = √(9 + 16)','|v| = √25 = 5']},
+{lv:'medio',t:`${V('a')} = (5; 1) e ${V('b')} = (2; −3). Calcola ${V('d')} = ${V('a')} − ${V('b')} e il suo modulo.`,a:[{l:'d<sub>x</sub> =',x:3},{l:'d<sub>y</sub> =',x:4},{l:'|d| =',x:5}],h:'a − b = a + (−b). Prima trova −b.',
+ s:['a − b = a + (−b)','−b = (−2; 3)','d = (5 − 2; 1 + 3) = (3; 4)','|d| = √(9 + 16) = √25 = 5'],f:{at:1,q:'−(2; −3) = ?',o:['(−2; 3)','(2; 3)','(−2; −3)'],a:0,why:'Cambio segno a tutte e due le componenti.'},
+ g:fig([[0,0,5,1,'#0e7fb0','a'],[5,1,-2,3,'#b91c1c','−b'],[0,0,3,4,'#15803d','d']])},
+{lv:'libro',t:`(Libro p. C21) Date le coordinate polari del punto A[2; π/3], determina le sue coordinate cartesiane.`,a:[{l:'x =',x:1},{l:'y =',x:Math.sqrt(3)}],h:'x = r cos α, y = r sin α. Puoi scrivere √3 come "√3" o "sqrt(3)".',
+ s:['x = r cos α = 2 · cos(π/3)','x = 2 · ½ = 1','y = r sin α = 2 · sin(π/3)','y = 2 · √3/2 = √3 ≈ 1,73','A(1; √3)'],f:{at:3,q:'sin(π/3) vale…',o:['1/2','√3/2','√2/2'],a:1,why:'π/3 = 60°: seno √3/2.'},g:fig([[0,0,1,1.73,'#15803d','r = 2']],[-1,4,-1,4])},
+{lv:'libro',t:`(Prova subito p. C22) Scrivi in coordinate cartesiane il punto P[3; π/4].`,a:[{l:'x =',x:3*Math.SQRT1_2},{l:'y =',x:3*Math.SQRT1_2}],h:'cos(π/4) = sin(π/4) = √2/2.',
+ s:['x = 3 · cos(π/4) = 3 · √2/2','y = 3 · sin(π/4) = 3 · √2/2','P(3√2/2; 3√2/2) ≈ (2,12; 2,12)']},
+{lv:'libro',t:`(Libro p. C22) Date le coordinate cartesiane del punto B(−2√3; 2), determina le sue coordinate polari. Scrivi α in gradi o in radianti.`,a:[{l:'r =',x:4},{l:'α =',x:150,ang:1}],h:'Prima r con Pitagora, poi tan α = y/x. Guarda il quadrante!',
+ s:['r = √((−2√3)² + 2²) = √(12 + 4) = √16 = 4','tan α = 2 / (−2√3) = −1/√3 = −√3/3','due possibilità: α = 5π/6 oppure α = 11π/6','B ha x < 0 e y > 0: è nel II quadrante','α = 5π/6 (cioè 150°)'],f:{at:3,q:'In che quadrante sta B(−2√3; 2)?',o:['I','II','III','IV'],a:1,why:'x negativa, y positiva.'},g:fig([[4,0,-3.46,2,'#15803d','r']],[-1,5,-1,5])},
+{lv:'libro',t:`(Prova subito p. C22) Scrivi in coordinate polari il punto Q(−4; 0).`,a:[{l:'r =',x:4},{l:'α =',x:180,ang:1}],h:'Q sta proprio sull\'asse x, dalla parte negativa.',
+ s:['r = √((−4)² + 0²) = 4','Q è sul semiasse negativo delle x','α = π (180°)','Q[4; π]']},
+{lv:'medio',t:`Un vettore ha modulo 10 e forma un angolo di 30° con l'asse x. Trova le sue componenti.`,a:[{l:'x =',x:5*Math.sqrt(3)},{l:'y =',x:5}],h:'cos 30° = √3/2, sin 30° = ½.',
+ s:['x = 10 · cos 30° = 10 · √3/2 = 5√3 ≈ 8,66','y = 10 · sin 30° = 10 · ½ = 5','v = (5√3; 5)'],f:{at:1,q:'sin 30° vale…',o:['√3/2','1/2','1'],a:1,why:'Seno di 30° = ½.'}},
+{lv:'medio',t:`Nello spazio: ${V('v')} = 2${V('i')} − ${V('j')} + 2${V('k')}. Calcola il modulo di ${V('v')}.`,a:[{l:'|v| =',x:3}],h:'Come nel piano, con un quadrato in più.',
+ s:['|v| = √(x² + y² + z²)','|v| = √(2² + (−1)² + 2²)','|v| = √(4 + 1 + 4) = √9 = 3']},
+{lv:'libro',t:`(Coordinate polari) Calcola la distanza tra A[3; 0] e B[4; π/2].`,a:[{l:'AB =',x:5}],h:'AB = √(r₁² + r₂² − 2r₁r₂ cos(α₂ − α₁))',
+ s:['AB = √(r₁² + r₂² − 2r₁r₂ cos(α₂ − α₁))','AB = √(9 + 16 − 2·3·4 · cos(π/2))','cos(π/2) = 0','AB = √25 = 5'],f:{at:2,q:'cos(π/2) vale…',o:['0','1','−1'],a:0,why:'A 90° il coseno è 0.'},g:fig([[0,0,3,0,'#0e7fb0','A'],[0,0,0,4,'#d97706','B'],[3,0,-3,4,'#15803d','5']],[-1,5,-1,5])},
+{lv:'medio',t:`Pixel cammina 3 blocchi verso est, poi 4 verso nord, poi 3 verso ovest. Di quanto si è spostato in tutto (modulo dello spostamento)?`,a:[{l:'s =',x:4,u:'blocchi'}],h:'Scrivi i tre spostamenti come vettori e sommali.',
+ s:['s = (3; 0) + (0; 4) + (−3; 0)','s = (3 + 0 − 3; 0 + 4 + 0) = (0; 4)','|s| = 4 blocchi (ha camminato 10, ma si è spostato di 4!)'],
+ g:fig([[1,1,3,0,'#0e7fb0','3'],[4,1,0,4,'#d97706','4'],[4,5,-3,0,'#b91c1c','3'],[1,1,0,4,'#15803d','s']],[-1,7,-1,7])}
+];
+function randEx(){
+  const tr=[[3,4],[6,8],[5,12],[8,6],[4,3],[12,5]][Math.floor(Math.random()*6)],sg=()=>Math.random()<.5?-1:1;
+  const t=[tr[0]*sg(),tr[1]*sg()],a=[Math.floor(Math.random()*9)-4,Math.floor(Math.random()*9)-4],b=[t[0]-a[0],t[1]-a[1]],m=Math.hypot(...t),n=x=>String(x).replace('-','−');
+  return{lv:'a caso',t:`${V('a')} = (${n(a[0])}; ${n(a[1])}) e ${V('b')} = (${n(b[0])}; ${n(b[1])}). Calcola ${V('s')} = ${V('a')} + ${V('b')} e il suo modulo.`,a:[{l:'s<sub>x</sub> =',x:t[0]},{l:'s<sub>y</sub> =',x:t[1]},{l:'|s| =',x:m}],h:'Somma le componenti, poi Pitagora.',
+   s:[`s = (${n(a[0])} + (${n(b[0])}); ${n(a[1])} + (${n(b[1])}))`,`s = (${n(t[0])}; ${n(t[1])})`,`|s| = √(${t[0]*t[0]} + ${t[1]*t[1]}) = √${m*m}`,`|s| = ${m}`],rnd:1}}
+let cur=0,curEx=EX[0];
+function ev(str){let s=String(str).trim().replace(/,/g,'.').replace(/−/g,'-').replace(/π/g,'PI').replace(/pi/gi,'PI').replace(/sqrt/gi,'√').replace(/×|·/g,'*').replace(/:/g,'/').replace(/°/g,'');
+  s=s.replace(/√\s*(\d+(\.\d+)?)/g,'R($1)').replace(/√\s*\(/g,'R(');s=s.replace(/(\d|\)|PI)\s*(R\(|\(|PI)/g,'$1*$2').replace(/(\d|\))\s*(R\(|\(|PI)/g,'$1*$2').replace(/\^/g,'**');
+  if(!s||!/^[0-9+\-*/().\sPIR]*$/.test(s))return NaN;try{const v=Function('PI','R','"use strict";return ('+s+')')(Math.PI,Math.sqrt);return typeof v==='number'?v:NaN}catch(e){return NaN}}
+function figSVG(g){if(!g)return'';const[x0,x1,y0,y1]=g.r,k=200/Math.max(x1-x0,y1-y0),P=(x,y)=>[(x-x0)*k+20,(y1-y)*k+20];let h='';
+  const ax=P(x0,0),bx=P(x1,0),ay=P(0,y0),by=P(0,y1);h+=`<line x1="${ax[0]}" y1="${ax[1]}" x2="${bx[0]}" y2="${bx[1]}" stroke="#555" stroke-width="1.5"/><line x1="${ay[0]}" y1="${ay[1]}" x2="${by[0]}" y2="${by[1]}" stroke="#555" stroke-width="1.5"/>`;
+  g.vs.forEach((v,i)=>{const p=P(v[0],v[1]),q=P(v[0]+v[2],v[1]+v[3]),a=Math.atan2(q[1]-p[1],q[0]-p[0]),hd=10,m=[(p[0]+q[0])/2,(p[1]+q[1])/2];
+    h+=`<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}M${q[0]-Math.cos(a-.45)*hd} ${q[1]-Math.sin(a-.45)*hd}L${q[0]} ${q[1]}L${q[0]-Math.cos(a+.45)*hd} ${q[1]-Math.sin(a+.45)*hd}" stroke="${v[4]}" stroke-width="3" fill="none" stroke-linecap="round" style="animation-delay:${i*.7}s"/>
+    <text x="${m[0]-Math.sin(a)*14}" y="${m[1]+Math.cos(a)*14+6}" fill="${v[4]}" font-family="Caveat" font-size="22" font-weight="700" text-anchor="middle">${v[5]}</text>`});
+  return`<div class="fig"><svg viewBox="0 0 240 240" role="img" aria-label="Disegno del vettore"><defs><filter id="sk"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs><g filter="url(#sk)">${h}</g></svg></div>`}
+function renderChips(){$('#chips').innerHTML=EX.map((e,i)=>`<button class="btn${i===cur?' on':''}${exok[i]?' ok':''}" data-i="${i}" aria-label="Esercizio ${i+1}">${i+1}</button>`).join('')+`<button class="btn go" data-i="r">Nuovo a caso</button>`;
+  document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(b.dataset.i==='r'){cur=-1;curEx=randEx()}else{cur=+b.dataset.i;curEx=EX[cur]}renderEx()})}
+function renderEx(){renderChips();const e=curEx;
+  $('#ex').innerHTML=`<div class="hd">Esercizio ${cur<0?'extra':cur+1} · ${e.lv}</div><div class="grid2"><div><p class="tx">${e.t}</p>
+   <div class="ans">${e.a.map((a,i)=>`<label>${a.l} <input inputmode="text" autocomplete="off" id="in${i}" aria-label="${a.l.replace(/<[^>]+>/g,'')}"> ${a.u?`<span class="u">${a.u}</span>`:''}</label>`).join('')}</div>
+   <div class="pb"><button class="btn go" id="chk">Controlla</button><button class="btn" id="hnt">Aiutino</button><button class="btn" id="sv">Svolgimento</button></div>
+   <div class="msg" id="msg"></div><div class="hint" id="hint"></div><div class="sol" id="sol"></div></div>${figSVG(e.g)}</div>`;
+  $('#chk').onclick=check;$('#hnt').onclick=()=>{$('#hint').textContent='Aiutino: '+e.h};$('#sv').onclick=solve;
+  e.a.forEach((_,i)=>$('#in'+i).addEventListener('keydown',k=>{if(k.key==='Enter')check()}))}
+function check(){const e=curEx;let all=true;e.a.forEach((a,i)=>{const inp=$('#in'+i),v=ev(inp.value);let ok;
+   if(a.ang)ok=Math.abs(v-a.x)<.6||Math.abs(v-a.x*Math.PI/180)<.01;else ok=Math.abs(v-a.x)<=Math.max(.02,Math.abs(a.x)*.01);
+   inp.classList.toggle('ok',ok);inp.classList.toggle('ko',!ok);if(!ok)all=false});
+  const m=$('#msg');m.className='msg '+(all?'ok':'ko');
+  if(all){m.textContent='Esatto! Ottimo lavoro.';if(cur>=0&&!exok[cur]){exok[cur]=1;addXP(20);renderChips()}else if(cur<0)addXP(10)}else m.textContent='Qualcosa non torna, riprova o chiedi un aiutino.'}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let solving=0;
+async function solve(){const e=curEx,id=++solving,box=$('#sol');box.innerHTML='';
+  for(let i=0;i<e.s.length;i++){if(id!==solving)return;
+    if(e.f&&e.f.at===i){const n=document.createElement('div');box.appendChild(n);await new Promise(r=>flashUI(n,e.f,r,{timer:0,note:true}));if(id!==solving)return}
+    const d=document.createElement('div');d.className='hl'+(i===e.s.length-1?' fin':'');const dur=reduce?.01:Math.min(2.2,.35+e.s[i].length*.035);d.style.setProperty('--d',dur+'s');d.textContent=e.s[i];box.appendChild(d);await sleep(dur*1000+250)}}
+renderEx();
+
+/* ---------- sfida flash ---------- */
+$('#fstart').onclick=startSprint;
+function startSprint(){const pool=FL.slice().sort(()=>Math.random()-.5).slice(0,10);let i=0,ok=0;const box=$('#fbox');
+  const next=()=>{if(i>=pool.length){box.innerHTML=`<p class="score">Risultato: <b>${ok} / 10</b>. ${ok>=8?'Sei un maestro dei vettori!':ok>=5?'Bene, ancora un giro e ci sei.':'Ripassa le lezioni e riprova.'}</p><button class="btn go" id="again">Rigioca</button>`;$('#again').onclick=startSprint;return}
+    const d=document.createElement('div');box.innerHTML=`<p class="score">Domanda ${i+1} di 10 · giuste ${ok}</p>`;box.appendChild(d);flashUI(d,pool[i],r=>{if(r)ok++;i++;next()})};next()}
+
+/* ---------- schede ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  for(const t of['lez','es','fl'])$('#t-'+t).hidden=t!==b.dataset.t;if(b.dataset.t==='lez')size()});
+}
+</script>
+</body>
+</html>
