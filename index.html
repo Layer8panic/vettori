@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vettori a blocchi</title>
-<meta name="claude:search" content="Web app didattica sui vettori in un mondo a blocchi pixel art: un personaggio in barca attraversa un fiume mentre frecce animate mostrano modulo, direzione, verso, somma punta-coda, componenti e coordinate polari. Contiene esercizi su un quaderno a quadretti scritti a mano con svolgimento animato e domande flash a tempo con punti esperienza.">
+<meta name="claude:search" content="Web app didattica su vettori e coordinate polari in un mondo a blocchi pixel art: un personaggio in barca attraversa un fiume mentre frecce e curve animate spiegano da zero modulo, direzione, verso, somma, componenti, coordinate polari, rette, coniche, spirale, cardioide, coordinate nello spazio e moto circolare. Esercizi su quaderno a quadretti con tutor passo passo, domande flash, punti esperienza e suoni da videogioco.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: giocoso, da videogioco a blocchi, ma chiaro come una lezione
-   IDEA: un mondo a blocchi dove le frecce sono oggetti veri + il quaderno a quadretti
-   PICTURE: la scena animata (fiume, barca, frecce) occupa la parte alta
+/* VOICE: giocoso da videogioco a blocchi, chiaro come una lezione per chi parte da zero
+   IDEA: mondo a blocchi dove frecce e curve sono oggetti veri + quaderno a quadretti con tutor
+   PICTURE: scena animata grande in alto (fiume, campo di blocchi, assi 3D)
    COLOUR and TYPE: pietra scura, pannelli grigi in rilievo, verde erba; Pixelify Sans + Caveat a mano
-   LAYOUT: barra XP, schede, scena grande, narrazione e comandi sotto; colonna unica su telefono */
-:root{color-scheme:dark;--bg:#2a2622;--bg2:#36302a;--ink:#f3efe6;--panel:#c6c6c6;--pink:#3c3c3c;--green:#5d9b2f;--gold:#f5c542;--red:#e5484d;--cy:#3fe0f0;--or:#f5a524}
+   LAYOUT: barra XP, schede, scena, narrazione, comandi; una colonna su telefono */
+:root{color-scheme:dark;--bg:#2a2622;--ink:#f3efe6;--panel:#c6c6c6;--green:#5d9b2f;--gold:#f5c542}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg) repeating-conic-gradient(#2e2925 0 25%,#27231f 0 50%) 0 0/32px 32px;color:var(--ink);font:17px/1.5 "Pixelify Sans",ui-monospace,monospace;overflow-x:clip}
@@ -22,7 +22,9 @@ button{font:inherit;cursor:pointer}
 .px{background:var(--panel);color:#333;border:3px solid #111;box-shadow:inset 3px 3px 0 #fff,inset -3px -3px 0 #6b6b6b}
 .btn{min-height:44px;padding:6px 14px;background:#8b8b8b;color:#fff;border:3px solid #111;box-shadow:inset 3px 3px 0 #b5b5b5,inset -3px -3px 0 #555;text-shadow:2px 2px 0 #333;font-size:16px}
 .btn:hover{background:#7b9bd8;box-shadow:inset 3px 3px 0 #a8c0f0,inset -3px -3px 0 #3e5aa0}
+.btn:active{transform:translateY(2px)}
 .btn.go{background:var(--green);box-shadow:inset 3px 3px 0 #8cc85a,inset -3px -3px 0 #3c6b1a}
+.btn:disabled{opacity:.5;cursor:default}
 .btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:12px max(3vw,12px) 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -34,48 +36,58 @@ button{font:inherit;cursor:pointer}
 header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:10px 0}
 h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.05;font-weight:700;text-shadow:3px 3px 0 #000;color:#fff}
 h1 small{display:block;font-size:15px;font-weight:400;color:#cfe8a8;text-shadow:2px 2px 0 #000}
-.xp{flex:1 1 240px;max-width:380px}
+.hr{display:flex;gap:12px;align-items:center;flex:1 1 280px;max-width:460px}
+.xp{flex:1}
 .xp .row{display:flex;justify-content:space-between;font-size:14px;color:#d8f5a0;text-shadow:2px 2px 0 #000}
 .xp .bar{height:14px;background:#222;border:2px solid #000;position:relative}
 .xp .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#a6f05a,#5bb52a);width:0;transition:width .5s}
 .lvl{display:inline-block;color:#a6f05a;font-weight:700;font-size:18px}
+#mute{width:48px;padding:0;display:grid;place-items:center}
+#mute svg{width:24px;height:24px}
 nav.tabs{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
 nav.tabs button{flex:1 1 140px}
 nav.tabs button[aria-selected=true]{background:var(--green);box-shadow:inset 3px 3px 0 #8cc85a,inset -3px -3px 0 #3c6b1a}
 </style>
 <div class="wrap">
 <header>
-  <h1>Vettori a blocchi<small>frecce, fiumi e un po' di trigonometria</small></h1>
-  <div class="xp" aria-label="Punti esperienza">
-    <div class="row"><span>Livello <span class="lvl" id="lvl">1</span></span><span id="xpt">0 / 100 XP</span></div>
-    <div class="bar"><i id="xpb"></i></div>
+  <h1>Vettori a blocchi<small>frecce, fiumi, curve e coordinate polari</small></h1>
+  <div class="hr">
+    <div class="xp" aria-label="Punti esperienza">
+      <div class="row"><span>Livello <span class="lvl" id="lvl">1</span></span><span id="xpt">0 / 100 XP</span></div>
+      <div class="bar"><i id="xpb"></i></div>
+    </div>
+    <button class="btn" id="mute" aria-label="Suoni attivi" aria-pressed="false"></button>
   </div>
 </header>
 <nav class="tabs" role="tablist">
   <button class="btn" role="tab" data-t="lez" aria-selected="true">Lezioni animate</button>
-  <button class="btn" role="tab" data-t="es" aria-selected="false">Esercizi sul quaderno</button>
+  <button class="btn" role="tab" data-t="es" aria-selected="false">Esercizi con il tutor</button>
   <button class="btn" role="tab" data-t="fl" aria-selected="false">Sfida flash</button>
 </nav>
 
 <style>
-.lessons{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
-.lessons button{flex:none;font-size:14px;min-height:40px;padding:4px 10px}
+.lessons{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.lessons button{flex:none;font-size:14px;min-height:44px;padding:4px 10px}
 .lessons button.on{background:#7b9bd8;box-shadow:inset 3px 3px 0 #a8c0f0,inset -3px -3px 0 #3e5aa0}
 .lessons button.done::after{content:" ✓";color:#a6f05a}
-.stage{position:relative;height:clamp(420px,58vw,560px);border:4px solid #000;box-shadow:0 6px 0 #00000066;margin-top:8px;background:#5fa03a}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.stage{position:relative;height:clamp(430px,58vw,560px);border:4px solid #000;box-shadow:0 6px 0 #00000066;margin-top:8px;background:#5fa03a}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .cap{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(92%,560px);text-align:center;padding:6px 10px;pointer-events:none}
 .cap b{display:block;font-size:clamp(17px,2.6vw,24px);font-weight:700;color:#3f3f3f;line-height:1.15}
-.cap b em{font-style:normal;color:#2f6fe0}.cap b u{text-decoration:none;color:#e07a10}.cap b s{text-decoration:none;color:#d23b3b}
+.cap b em{font-style:normal;color:#2f6fe0}.cap b u{text-decoration:none;color:#c2620a}.cap b s{text-decoration:none;color:#d23b3b}
 .cap span{display:block;font-size:13px;color:#2e7d32}
 .cap.pop{animation:pop .35s}
 @keyframes pop{from{transform:translateX(-50%) scale(.8);opacity:0}}
 .say{margin:12px 0 8px;padding:12px 14px;background:#1c1916;border:3px solid #000;font-size:18px;min-height:3.2em}
 .say .k{color:var(--gold)}
+.sl{display:flex;gap:12px;align-items:center;margin:0 0 8px;padding:8px 12px;border:3px solid #000;background:#33402a;flex-wrap:wrap}
+.sl:empty{display:none}
+.sl input{flex:1 1 180px;accent-color:#a6f05a;height:32px}
+.sl b{color:#a6f05a;min-width:5ch}
 .read{margin:0 0 8px;padding:8px 12px;border:3px dashed #5d9b2f;background:#1f2a17;font-size:16px}
 .read:empty{display:none}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dots{display:flex;gap:5px;flex:1 1 120px;justify-content:center}
+.dots{display:flex;gap:5px;flex:1 1 120px;justify-content:center;flex-wrap:wrap}
 .dots i{width:14px;height:14px;background:#555;border:2px solid #000}
 .dots i.on{background:var(--gold)}.dots i.seen{background:#8a7a3a}
 .v{position:relative;display:inline-block;font-style:italic}
@@ -89,6 +101,7 @@ nav.tabs button[aria-selected=true]{background:var(--green);box-shadow:inset 3px
     <div class="flash" id="flash" hidden></div>
   </div>
   <div class="say" id="say" aria-live="polite"></div>
+  <div class="sl" id="sl"></div>
   <div class="read" id="read"></div>
   <div class="ctrl">
     <button class="btn" id="prev">◀ Indietro</button>
@@ -104,11 +117,11 @@ nav.tabs button[aria-selected=true]{background:var(--green);box-shadow:inset 3px
 .flash{position:absolute;inset:0;background:#000a;display:grid;place-items:center;padding:12px;z-index:5}
 .fq{width:min(100%,480px);padding:14px;animation:pop2 .3s}
 @keyframes pop2{from{transform:scale(.7);opacity:0}}
-.fq h3{margin:0 0 4px;font-size:15px;color:#c2410c}
+.fq h3{margin:0 0 4px;font-size:15px;color:#b13a0c}
 .fq p{margin:0 0 10px;font-size:19px;line-height:1.3;color:#222}
 .fq .t{height:8px;background:#333;margin-bottom:10px}.fq .t i{display:block;height:100%;background:var(--gold);transform-origin:left;animation:tm linear forwards}
 @keyframes tm{to{transform:scaleX(0)}}
-.fq .o{display:grid;gap:6px}
+.fq .o{display:grid;gap:8px}
 .fq .o button{text-align:left;min-height:44px;padding:6px 10px;background:#e8e8e8;border:3px solid #111;font-size:17px;color:#222}
 .fq .o button.ok{background:#9be070}.fq .o button.ko{background:#f19a9a}
 .fq .why{margin:8px 0 0;font-size:16px;color:#222}
@@ -118,7 +131,7 @@ nav.tabs button[aria-selected=true]{background:var(--green);box-shadow:inset 3px
 
 <style>
 #t-es[hidden],#t-lez[hidden],#t-fl[hidden]{display:none}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
 .chips button{flex:none;min-width:44px;font-size:15px;padding:4px 10px}
 .chips button.on{background:#7b9bd8}
 .chips button.ok::after{content:"✓";color:#a6f05a;margin-left:3px}
@@ -127,14 +140,15 @@ nav.tabs button[aria-selected=true]{background:var(--green);box-shadow:inset 3px
 .page .hd{font-size:22px;color:#b33;font-weight:700}
 .page .tx{font-size:clamp(24px,3.6vw,29px);line-height:1.25;margin:4px 0 12px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:16px;align-items:start}
-@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.page{padding-left:54px}}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}.page{padding-left:54px;padding-right:12px}}
 .ans{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:27px;align-items:baseline}
 .ans label{white-space:nowrap}
-.ans input{font:700 26px Caveat,cursive;color:#a11;width:6.2em;border:0;border-bottom:2px solid #1b3a8a;background:transparent;padding:0 4px;min-height:40px}
-.ans input.ok{border-color:#2e9a2e;background:#e3f7dc}.ans input.ko{border-color:#d33;background:#fde4e4}
+.page input{font:700 26px Caveat,cursive;color:#a11;width:6.2em;border:0;border-bottom:2px solid #1b3a8a;background:transparent;padding:0 4px;min-height:44px}
+.page input.ok{border-color:#2e9a2e;background:#e3f7dc}.page input.ko{border-color:#d33;background:#fde4e4}
 .ans .u{font-size:22px}
 .pb{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;font-family:"Pixelify Sans",monospace}
 .pb .btn{font-size:15px}
+.mode{font-family:"Pixelify Sans",monospace;font-size:14px;color:#555;margin:14px 0 0}
 .msg{font-size:26px;min-height:1.3em;margin:4px 0}
 .msg.ok{color:#1f7a1f}.msg.ko{color:#c22}
 .hint{font-size:24px;color:#6a4a00;background:#fff4b0;border:2px dashed #c9a400;padding:4px 10px;margin:8px 0;transform:rotate(-.6deg)}
@@ -142,11 +156,19 @@ nav.tabs button[aria-selected=true]{background:var(--green);box-shadow:inset 3px
 .sol .hl{font-size:clamp(24px,3.4vw,28px);line-height:1.35;color:#0d2a75;clip-path:inset(0 100% 0 0);animation:write var(--d,1s) steps(28) forwards;white-space:pre-wrap}
 .sol .hl.fin{color:#b8131a;font-weight:700}
 @keyframes write{to{clip-path:inset(0 -10px 0 0)}}
-.sol .note{font-family:"Pixelify Sans",monospace;background:#fff27a;border:3px solid #111;padding:10px;margin:8px 0;transform:rotate(-1deg);max-width:460px;box-shadow:4px 4px 0 #0003}
-.sol .note p{margin:0 0 8px;font-size:18px;color:#222}
-.sol .note .o{display:flex;flex-wrap:wrap;gap:6px}
-.sol .note .o button{min-height:44px;padding:4px 12px;border:3px solid #111;background:#fff;font-size:16px;color:#222}
-.sol .note .o button.ok{background:#9be070}.sol .note .o button.ko{background:#f19a9a}
+.tut{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-family:"Pixelify Sans",monospace}
+.tut:empty{display:none}
+.ava{flex:none;width:56px;height:56px;border:3px solid #111;background:#6cb043}
+.bub{position:relative;flex:1;background:#fff;border:3px solid #111;padding:10px 12px;box-shadow:4px 4px 0 #0003;color:#222}
+.bub::before{content:"";position:absolute;left:-12px;top:16px;border:9px solid transparent;border-right-color:#111;border-left:0}
+.bub p{margin:0 0 8px;font-size:17px}
+.bub .o{display:flex;flex-wrap:wrap;gap:8px}
+.bub .o button{min-height:44px;padding:4px 12px;border:3px solid #111;background:#eee;font-size:16px;color:#222}
+.bub .o button.ok{background:#9be070}.bub .o button.ko{background:#f19a9a}
+.bub .in{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bub .in input{font-family:Caveat,cursive}
+.bub .fb{margin:8px 0 0;color:#8a4b00}.bub .fb.ok{color:#1f7a1f}
+.bub .fb:empty{display:none}
 .fig svg{width:100%;height:auto;max-width:240px;display:block;margin:0 auto}
 .fig path,.fig line{stroke-dasharray:400;stroke-dashoffset:400;animation:draw 1.2s ease forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -161,11 +183,11 @@ nav.tabs button[aria-selected=true]{background:var(--green);box-shadow:inset 3px
 .fl{max-width:640px;margin:0 auto;padding:18px}
 .fl h2{margin:0 0 6px;font-size:26px;color:#333}
 .fl p{color:#333;margin:0 0 12px}
-#fbox .fq{width:100%;padding:0;animation:none}
+#fbox .fq{width:100%;padding:0;animation:none;box-shadow:none;border:0;background:none}
 .score{font-size:22px;color:#333}
 </style>
 <section id="t-fl" hidden>
-  <div class="fl px" id="flp">
+  <div class="fl px">
     <h2>Sfida flash</h2>
     <p>10 domande, 12 secondi ciascuna. Risposta giusta: +10 XP, se rispondi in fretta +5 di bonus.</p>
     <div id="fbox"><button class="btn go" id="fstart">Inizia la sfida</button></div>
@@ -177,12 +199,34 @@ nav.tabs button[aria-selected=true]{background:var(--green);box-shadow:inset 3px
 {
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PI=Math.PI,cos=Math.cos,sin=Math.sin,R3=Math.sqrt(3);
+
+/* ---------- suoni originali (WebAudio) ---------- */
+let AC=null,mute=false;try{mute=localStorage.getItem('vb-mute')==='1'}catch(e){}
+function ac(){if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;AC=new K}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t0,d,type='square',g=.08,f2){const a=AC,o=a.createOscillator(),v=a.createGain(),t=a.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+function noise(t0,d,ft,f,g,f2){const a=AC,n=Math.ceil(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;
+  const s=a.createBufferSource(),fl=a.createBiquadFilter(),v=a.createGain(),t=a.currentTime+t0;s.buffer=b;fl.type=ft;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl).connect(v).connect(a.destination);s.start(t)}
+const SND={
+ click:()=>{noise(0,.045,'bandpass',1700,.55);tone(190,0,.05,'square',.035)},
+ open:()=>{noise(0,.34,'lowpass',220,.7,1200);tone(105,0,.32,'sawtooth',.045,78);tone(88,.1,.22,'sawtooth',.035,66)},
+ close:()=>{noise(0,.14,'lowpass',600,.9,110);tone(150,0,.16,'sine',.28,52)},
+ ok:()=>{tone(988,0,.1,'square',.05);tone(1319,.08,.28,'square',.05)},
+ ko:()=>{tone(185,0,.24,'square',.06,120)},
+ lvl:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.08,.24,'square',.05)),
+ write:d=>{for(let k=0;k<d;k+=.18)noise(k,.14,'highpass',3200+Math.random()*1500,.05)}};
+function snd(n,...x){if(mute)return;try{if(ac())SND[n](...x)}catch(e){}}
+const SPK=on=>`<svg viewBox="0 0 16 16" fill="#fff" aria-hidden="true"><rect x="1" y="5" width="3" height="6"/><rect x="4" y="4" width="2" height="8"/><rect x="6" y="2" width="2" height="12"/>${on?'<rect x="10" y="6" width="2" height="4"/><rect x="13" y="4" width="2" height="8"/>':'<rect x="10" y="5" width="2" height="2"/><rect x="12" y="7" width="2" height="2"/><rect x="14" y="9" width="2" height="2"/><rect x="14" y="5" width="2" height="2"/><rect x="10" y="9" width="2" height="2"/>'}</svg>`;
+function showMute(){const b=$('#mute');b.innerHTML=SPK(!mute);b.setAttribute('aria-pressed',mute);b.setAttribute('aria-label',mute?'Suoni spenti':'Suoni attivi')}
+showMute();$('#mute').onclick=()=>{mute=!mute;try{localStorage.setItem('vb-mute',mute?'1':'0')}catch(e){}showMute()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.dataset.ns&&b.id!=='mute')snd('click')},true);
+
 /* ---------- XP ---------- */
 let xp=0,done={},exok={};
-try{xp=+localStorage.getItem('vb-xp')||0;done=JSON.parse(localStorage.getItem('vb-done')||'{}');exok=JSON.parse(localStorage.getItem('vb-ex')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('vb-xp',xp);localStorage.setItem('vb-done',JSON.stringify(done));localStorage.setItem('vb-ex',JSON.stringify(exok))}catch(e){}};
-function addXP(n){xp+=n;save();showXP()}
-function showXP(){const l=Math.floor(xp/100)+1;$('#lvl').textContent=l;$('#xpt').textContent=(xp%100)+' / 100 XP';$('#xpb').style.width=(xp%100)+'%'}
+try{xp=+localStorage.getItem('vb-xp')||0;done=JSON.parse(localStorage.getItem('vb-done2')||'{}');exok=JSON.parse(localStorage.getItem('vb-ex2')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('vb-xp',xp);localStorage.setItem('vb-done2',JSON.stringify(done));localStorage.setItem('vb-ex2',JSON.stringify(exok))}catch(e){}};
+function addXP(n){const l0=Math.floor(xp/100);xp+=n;save();showXP();if(Math.floor(xp/100)>l0)setTimeout(()=>snd('lvl'),350)}
+function showXP(){$('#lvl').textContent=Math.floor(xp/100)+1;$('#xpt').textContent=(xp%100)+' / 100 XP';$('#xpb').style.width=(xp%100)+'%'}
 showXP();
 
 /* ---------- domande flash ---------- */
@@ -201,48 +245,70 @@ const FL=[
 {q:'[2; π/3] e [2; 7π/3] sono…',o:['lo stesso punto','punti opposti','punti diversi'],a:0,why:'7π/3 = π/3 + 2π: è solo un giro in più.'},
 {q:'cos(π/3) vale',o:['√3/2','1/2','1','0'],a:1,why:'π/3 è 60°: il coseno vale 1/2.'},
 {q:'sin(π/2) vale',o:['0','1','1/2','−1'],a:1,why:'A 90° il seno vale 1.'},
-{q:'Il versore i⃗ ha modulo…',o:['0','1','dipende','2'],a:1,why:'Un versore è sempre lungo 1.'},
-{q:'v⃗ = 5i⃗ − 2j⃗ ha componenti',o:['(5; 2)','(−2; 5)','(5; −2)','(−5; 2)'],a:2,why:'Il numero davanti a i⃗ è la x, quello davanti a j⃗ è la y.'},
+{q:'Il versore i ha modulo…',o:['0','1','dipende','2'],a:1,why:'Un versore è sempre lungo 1.'},
+{q:'v = 5i − 2j ha componenti',o:['(5; 2)','(−2; 5)','(5; −2)','(−5; 2)'],a:2,why:'Il numero davanti a i è la x, quello davanti a j è la y.'},
 {q:'Pixel rema a 6 b/s contro una corrente di 4 b/s. Risultato?',o:['10 b/s','2 b/s','24 b/s','0'],a:1,why:'Versi opposti: 6 − 4 = 2, nel verso di Pixel.'},
 {q:'Due forze di 6 N e 8 N a 90°. Risultante?',o:['14 N','2 N','10 N','48 N'],a:2,why:'√(36 + 64) = √100 = 10.'},
-{q:'Modulo di 2i⃗ + j⃗ + 2k⃗?',o:['5','3','9','√5'],a:1,why:'√(4 + 1 + 4) = √9 = 3.'},
+{q:'Modulo di 2i + j + 2k?',o:['5','3','9','√5'],a:1,why:'√(4 + 1 + 4) = √9 = 3.'},
 {q:'Il punto B(−3; 2) sta nel quadrante…',o:['I','II','III','IV'],a:1,why:'x negativa e y positiva: secondo quadrante.'},
 {q:'Quando 3 + 4 fa davvero 7?',o:['Sempre','Con frecce perpendicolari','Con stessa direzione e stesso verso','Mai'],a:2,why:'Solo se le frecce sono allineate e puntano dalla stessa parte.'},
-{q:'a⃗ − b⃗ è uguale a…',o:['b⃗ − a⃗','a⃗ + (−b⃗)','−a⃗ + b⃗'],a:1,why:'Sottrarre un vettore vuol dire sommare il suo opposto.'},
+{q:'a − b è uguale a…',o:['b − a','a + (−b)','−a + b'],a:1,why:'Sottrarre un vettore vuol dire sommare il suo opposto.'},
 {q:'Una grandezza scalare è descritta da…',o:['un numero con l\'unità','una freccia','due numeri'],a:0,why:'Basta il numero, per esempio 20 °C o 3 kg.'},
 {q:'Il vettore (0; −3) punta…',o:['a destra','in alto','in basso','a sinistra'],a:2,why:'x = 0 e y negativa: verso il basso.'},
+{q:'π/2 in gradi è…',o:['45°','90°','180°','360°'],a:1,why:'π vale 180°, metà di π vale 90°.'},
+{q:'Il punto (−2; 5) sta…',o:['a destra e in alto','a sinistra e in alto','a sinistra e in basso'],a:1,why:'x negativa = sinistra, y positiva = in alto.'},
+{q:'In polari, l\'equazione r = 3 è…',o:['una retta','una circonferenza di raggio 3 con centro nel polo','una parabola'],a:1,why:'Tutti i punti a distanza 3 dal polo.'},
+{q:'Per passare in cartesiane, r cos α diventa…',o:['x','y','r'],a:0,why:'x = r cos α.'},
+{q:'Nella parabola ogni punto ha uguale distanza da…',o:['due fuochi','fuoco e direttrice','centro e raggio'],a:1,why:'Distanza dal fuoco = distanza dalla direttrice.'},
+{q:'L\'eccentricità di un\'ellisse è sempre…',o:['tra 0 e 1','uguale a 1','maggiore di 1'],a:0,why:'e = c/a e c è più piccolo di a.'},
+{q:'Quante equazioni polari servono per un\'iperbole?',o:['1','2','4'],a:1,why:'Una per ogni ramo.'},
+{q:'Nella spirale r = mα + q, se m = 0 ottengo…',o:['una retta','una circonferenza','un punto'],a:1,why:'r = q costante: circonferenza.'},
+{q:'La cardioide r = 2(1 + cos α) per α = 0 vale…',o:['2','4','0'],a:1,why:'2 · (1 + 1) = 4.'},
+{q:'Nel moto circolare uniforme la velocità angolare ω è…',o:['sempre diversa','costante','zero'],a:1,why:'Archi uguali in tempi uguali.'},
+{q:'Nello spazio, la quota di P(3; 6; 7) è…',o:['3','6','7'],a:2,why:'La terza coordinata è la quota z.'},
 ];
 let flashOpen=false;
-function flashUI(box,f,done,{timer=12,note=false}={}){
-  const opts=f.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');
-  box.innerHTML=note
-   ?`<div class="note"><p><b>Domanda flash!</b> ${f.q}</p><div class="o">${opts}</div><p class="why"></p></div>`
-   :`<div class="fq px"><h3>DOMANDA FLASH!</h3><p>${f.q}</p>${timer?`<div class="t"><i style="animation-duration:${timer}s"></i></div>`:''}<div class="o">${opts}</div><p class="why"></p><button class="btn go cont" hidden>Continua ▶</button></div>`;
+function flashUI(box,f,cb,timer=12){
+  box.innerHTML=`<div class="fq px"><h3>DOMANDA FLASH!</h3><p>${f.q}</p>${timer?`<div class="t"><i style="animation-duration:${timer}s"></i></div>`:''}<div class="o">${f.o.map((o,i)=>`<button data-ns="1" data-i="${i}">${o}</button>`).join('')}</div><p class="why"></p><button class="btn go cont" data-ns="1" hidden>Continua ▶</button></div>`;
   const t0=performance.now();let ans=false;
-  const fin=(i)=>{if(ans)return;ans=true;clearTimeout(to);
-    const bs=box.querySelectorAll('.o button');bs.forEach(b=>b.disabled=true);
-    bs[f.a].classList.add('ok');const ok=i===f.a;if(i>=0&&!ok)bs[i].classList.add('ko');
-    const fast=(performance.now()-t0)/1000<timer/2;
-    let g=0;if(ok){g=10+(fast&&timer?5:0);addXP(g)}
+  const fin=i=>{if(ans)return;ans=true;clearTimeout(to);
+    const bs=box.querySelectorAll('.o button');bs.forEach(b=>b.disabled=true);bs[f.a].classList.add('ok');const ok=i===f.a;if(i>=0&&!ok)bs[i].classList.add('ko');
+    snd(ok?'ok':'ko');let g=0;if(ok){g=10+((performance.now()-t0)/1000<timer/2?5:0);addXP(g)}
     box.querySelector('.why').textContent=(i<0?'Tempo scaduto! ':ok?`Giusto! +${g} XP. `:'Non proprio. ')+(f.why||'');
-    const c=box.querySelector('.cont');
-    if(c){c.hidden=false;c.focus();c.onclick=()=>done(ok)}else setTimeout(()=>done(ok),1600);
-    const t=box.querySelector('.t i');if(t)t.style.animationPlayState='paused';
-  };
+    const c=box.querySelector('.cont');c.hidden=false;c.focus();c.onclick=()=>{snd('close');cb(ok)};
+    const t=box.querySelector('.t i');if(t)t.style.animationPlayState='paused'};
   box.querySelectorAll('.o button').forEach(b=>b.onclick=()=>fin(+b.dataset.i));
   const to=timer?setTimeout(()=>fin(-1),timer*1000):0;
 }
 
-/* ---------- lezioni ---------- */
-const C={cy:'#3fe0f0',or:'#f5a524',gr:'#5cf06a',rd:'#ff6262',pk:'#e39bff',wh:'#ffffff',ye:'#ffe45c'};
+/* ---------- strumenti scena ---------- */
+const C={cy:'#3fe0f0',or:'#f5a524',gr:'#5cf06a',rd:'#ff6262',pk:'#e39bff',wh:'#ffffff',ye:'#ffe45c',bl:'#7aa8ff'};
 const ar=(id,o,v,c,lab,x={})=>Object.assign({id,o,v,c:C[c]||c,lab},x);
+const pt=(p,t,c='gr',d)=>({k:'pt',p,t,c:C[c]||c,d});
+const sg=(p,q,c='wh',x={})=>Object.assign({k:'sg',p,q,c:C[c]||c},x);
+const cv=(f,a,c='ye',x={})=>Object.assign({k:'cv',f,a,c:C[c]||c},x);
+const xy=(g,a,c='ye',x={})=>Object.assign({k:'cv',xy:g,a,c:C[c]||c},x);
+const pol=(r,a)=>[r*cos(a),r*sin(a)];
 const len=v=>Math.hypot(v[0],v[1]);
 const fmt=n=>{const r=Math.round(n*100)/100;return String(r).replace('.',',').replace('-','−')};
-const deg=v=>{let a=Math.atan2(v[1],v[0])*180/Math.PI;if(a<0)a+=360;return a};
-const radTxt=d=>{const m={0:'0',30:'π/6',45:'π/4',60:'π/3',90:'π/2',120:'2π/3',135:'3π/4',150:'5π/6',180:'π',210:'7π/6',225:'5π/4',240:'4π/3',270:'3π/2',300:'5π/3',315:'7π/4',330:'11π/6'};const k=Math.round(d);return Math.abs(d-k)<.05&&m[k]?m[k]:fmt(d*Math.PI/180)+' rad'};
+const deg=v=>{let a=Math.atan2(v[1],v[0])*180/PI;if(a<0)a+=360;return a};
+const radTxt=d=>{const m={0:'0',30:'π/6',45:'π/4',60:'π/3',90:'π/2',120:'2π/3',135:'3π/4',150:'5π/6',180:'π',210:'7π/6',225:'5π/4',240:'4π/3',270:'3π/2',300:'5π/3',315:'7π/4',330:'11π/6',360:'2π'};const k=Math.round(d);return Math.abs(d-k)<.05&&m[k]?m[k]:fmt(d*PI/180)+' rad'};
 const quad=v=>v[0]===0||v[1]===0?'su un asse':v[0]>0?(v[1]>0?'I quadrante':'IV quadrante'):(v[1]>0?'II quadrante':'III quadrante');
+const line=(p,dir,c,x)=>sg([p[0]-dir[0]*30,p[1]-dir[1]*30],[p[0]+dir[0]*30,p[1]+dir[1]*30],c,x);
 
+/* ---------- lezioni ---------- */
 const LESSONS=[
+{t:'0. Da zero',steps:[
+ {sc:'grid',cap:['IL PIANO <em>CARTESIANO</em>','due strade di pietra che si incrociano'],say:'Immagina un prato di blocchi con due strade di pietra: quella orizzontale è l\'<span class=k>asse x</span>, quella verticale è l\'<span class=k>asse y</span>. Si incrociano in un punto che si chiama <span class=k>origine O</span>. Da qui partiremo sempre.',arrows:[],shapes:[pt([0,0],'O','ye',[-.6,-.6])]},
+ {sc:'grid',cap:['UN PUNTO = <em>DUE NUMERI</em>','P(x; y)'],say:'Per dire dove sta un blocco bastano due numeri: quanti passi a destra (<span class=k>x</span>) e quanti in su (<span class=k>y</span>). P(4; 3) vuol dire 4 a destra e 3 in su. I numeri negativi vanno a sinistra o in giù: Q(−3; −2).',arrows:[],shapes:[sg([0,0],[4,0],'rd',{w:5,del:300}),sg([4,0],[4,3],'gr',{w:5,del:900}),pt([4,3],'P(4; 3)','ye',[0,.7]),sg([0,0],[-3,0],'rd',{w:5,del:1500}),sg([-3,0],[-3,-2],'gr',{w:5,del:2000}),pt([-3,-2],'Q(−3; −2)','pk',[0,-.7])],flash:FL[25]},
+ {sc:'grid',cap:['QUANTO DISTA? <em>PITAGORA</em>','√(4² + 3²) = 5'],say:'Quanto è lontano P dall\'origine? Si forma un <span class=k>triangolo rettangolo</span> con cateti 4 e 3. Il lato lungo (ipotenusa) si trova con Pitagora: √(4² + 3²) = √(16 + 9) = √25 = <span class=k>5</span>. Questa regola tornerà in tutto il capitolo.',tri:{p:[[0,0],[4,0],[4,3]],r:1},arrows:[],shapes:[sg([0,0],[4,0],'rd',{t:'4',lp:[0,-.6]}),sg([4,0],[4,3],'gr',{t:'3',lp:[.6,0]}),sg([0,0],[4,3],'ye',{t:'5',lp:[-.5,.6],w:5})]},
+ {sc:'grid',cap:['GLI <em>ANGOLI</em>','si parte dall\'asse x e si gira al contrario delle lancette'],say:'Gli angoli si misurano partendo dall\'asse x e girando in <span class=k>senso antiorario</span> (al contrario delle lancette dell\'orologio). Un giro completo è 360°.',arrows:[ar('v',[0,0],[3,2.4],'ye','')],ang:'v',spin:1},
+ {sc:'grid',cap:['GRADI E <em>RADIANTI</em>','π = 180°'],say:'Il libro usa spesso i <span class=k>radianti</span>. Basta ricordare che <span class=k>π vale 180°</span>. Allora π/2 = 90°, π/3 = 60°, π/4 = 45°, π/6 = 30°, e 2π = 360° (un giro).',view:[0,1,9],arrows:[ar('a',[0,0],pol(3,PI/6),'cy','π/6 = 30°'),ar('b',[0,0],pol(3,PI/3),'gr','π/3 = 60°'),ar('c',[0,0],pol(3,PI/2),'or','π/2 = 90°',{lp:[.9,0]}),ar('d',[0,0],pol(3,PI),'rd','π = 180°',{lp:[0,.5]})],flash:FL[24]},
+ {sc:'grid',cap:['SENO E <em>COSENO</em>','l\'ombra della freccia sugli assi'],say:'Prendi una freccia <span class=k>lunga 1</span> che gira. Il <span class=k>coseno</span> è quanto va a destra (la sua ombra sull\'asse x). Il <span class=k>seno</span> è quanto va in su (l\'ombra sull\'asse y). Muovi il cursore e guarda.',view:[.2,.2,3.4],arrows:[ar('v',[0,0],[.5,.866],'ye','1')],ang:'v',proj:'v',shapes:[xy(t=>pol(1,t),[0,2*PI],'#ffffff88',{w:2,dash:1,del:0,dur:800})],
+  sl:{min:0,max:360,step:15,v:60,lab:'Angolo α'},upd:(A,P)=>{A.v.v=pol(1,P*PI/180)},
+  read:(A,P)=>`α = ${P}° = ${radTxt(P)} · <b>cos α = ${fmt(cos(P*PI/180))}</b> · <b>sin α = ${fmt(sin(P*PI/180))}</b>`},
+ {sc:'grid',cap:['TABELLINA DA <em>RICORDARE</em>','30°, 45°, 60°'],say:'I valori che userai di più: cos 0 = 1 e sin 0 = 0. cos 30° = √3/2 e sin 30° = 1/2. cos 45° = sin 45° = √2/2. cos 60° = 1/2 e sin 60° = √3/2. cos 90° = 0 e sin 90° = 1. Ora sei pronto per i vettori!',view:[.2,.2,3.4],arrows:[ar('a',[0,0],pol(1,PI/6),'cy',''),ar('b',[0,0],pol(1,PI/4),'gr',''),ar('c',[0,0],pol(1,PI/3),'or','')],shapes:[xy(t=>pol(1,t),[0,PI/2],'#ffffff88',{w:2,dash:1}),pt(pol(1,PI/6),'30°','cy',[.45,0]),pt(pol(1,PI/4),'45°','gr',[.45,.1]),pt(pol(1,PI/3),'60°','or',[.35,.3])],flash:FL[12]}
+]},
 {t:'1. 3 + 4 = 7?',steps:[
  {sc:'river',cap:['I <em>VETTORI</em>','spiegati a blocchi'],say:'Questo è <span class=k>Pixel</span>. Vuole attraversare il fiume con la sua barca e arrivare all\'altra riva.',boat:[0,0],arrows:[]},
  {sc:'river',cap:['Pixel rema a <em>3 b/s</em>','b/s = blocchi al secondo'],say:'Pixel rema dritto verso l\'altra sponda a <span class=k>3 blocchi al secondo</span>. La freccia azzurra lo mostra.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','Pixel: 3 b/s ↑')]},
@@ -260,19 +326,19 @@ const LESSONS=[
   read:A=>{const v=A.v.v;return `Componenti: (${fmt(v[0])}; ${fmt(v[1])}) · Modulo: √(${fmt(v[0])}² + ${fmt(v[1])}²) = <b>${fmt(len(v))}</b> · Angolo con l'asse x: <b>${fmt(deg(v))}°</b> · ${quad(v)}`}}
 ]},
 {t:'3. Somma punta-coda',steps:[
- {sc:'river',cap:['GUARDA QUESTE <em>2 FRECCE</em>','partono entrambe da Pixel'],say:'Ripartiamo dal fiume: la freccia di Pixel (3 su) e quella della corrente (4 a destra).',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','Pixel (3)'),ar('c',[0,0],[4,0],'or','Corrente (4)',{lp:[0,-.7]})],marks:[{p:[0,0],t:'Partenza',d:[-.2,-1]}]},
- {sc:'river',cap:['METODO <em>PUNTA</em> − <u>CODA</u>!','sposto la 2ª freccia sulla punta della 1ª'],say:'Prendo la freccia arancione e la sposto, senza girarla, finché la sua <span class=k>coda</span> tocca la <span class=k>punta</span> di quella azzurra.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,3],[4,0],'or','4',{o0:[0,0],lp:[0,.6]})],marks:[{p:[4,3],t:'Arrivo',dot:1,d:[0,.7]}],flash:FL[5]},
- {sc:'river',cap:['La diagonale è la <em>SOMMA</em>!','dalla partenza all\'arrivo'],say:'La freccia verde va dalla partenza all\'arrivo: è la <span class=k>somma</span> dei due vettori, il movimento vero di Pixel.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,3],[4,0],'or','4',{lp:[0,.6]}),ar('s',[0,0],[4,3],'gr','somma ✓',{lp:[.6,-.5]})],marks:[{p:[4,3],t:'Arrivo',dot:1,d:[0,.7]}]},
+ {sc:'river',cap:['GUARDA QUESTE <em>2 FRECCE</em>','partono entrambe da Pixel'],say:'Ripartiamo dal fiume: la freccia di Pixel (3 su) e quella della corrente (4 a destra).',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','Pixel (3)'),ar('c',[0,0],[4,0],'or','Corrente (4)',{lp:[0,-.7]})],shapes:[pt([0,0],'Partenza',null,[-.4,-1])]},
+ {sc:'river',cap:['METODO <em>PUNTA</em> − <u>CODA</u>!','sposto la 2ª freccia sulla punta della 1ª'],say:'Prendo la freccia arancione e la sposto, senza girarla, finché la sua <span class=k>coda</span> tocca la <span class=k>punta</span> di quella azzurra.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,3],[4,0],'or','4',{o0:[0,0],lp:[0,.6]})],shapes:[pt([4,3],'Arrivo','gr',[0,.7])],flash:FL[5]},
+ {sc:'river',cap:['La diagonale è la <em>SOMMA</em>!','dalla partenza all\'arrivo'],say:'La freccia verde va dalla partenza all\'arrivo: è la <span class=k>somma</span> dei due vettori, il movimento vero di Pixel.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,3],[4,0],'or','4',{lp:[0,.6]}),ar('s',[0,0],[4,3],'gr','somma ✓',{lp:[.6,-.5]})],shapes:[pt([4,3],'Arrivo','gr',[0,.7])]},
  {sc:'river',cap:['TRIANGOLO RETTANGOLO <em>3 − 4 − 5</em>','teorema di Pitagora'],say:'Le frecce formano un triangolo rettangolo. Il modulo della somma è l\'ipotenusa: √(3² + 4²) = √25 = <span class=k>5 b/s</span>. Ecco perché "meno di 7"!',boat:[0,0],tri:{p:[[0,0],[0,3],[4,3]],r:1},arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,3],[4,0],'or','4',{lp:[0,.6]}),ar('s',[0,0],[4,3],'gr','5',{lp:[.5,-.5]})],
   flash:{q:'E se Pixel remasse a 6 b/s con una corrente di 8 b/s?',o:['14 b/s','10 b/s','2 b/s','48 b/s'],a:1,why:'√(6² + 8²) = √(36 + 64) = √100 = 10.'}},
- {sc:'river',cap:['Velocità reale: <em>5 b/s</em> ✓','rispetto alla riva'],say:'Pixel quindi non arriva dritto davanti: scende in diagonale e tocca la riva più a destra, a 5 blocchi al secondo.',boat:[0,0],boatTo:[4,3],arrows:[ar('s',[0,0],[4,3],'gr','5 b/s',{lp:[.5,-.5]})],marks:[{p:[4,3],t:'Arrivo',dot:1,d:[0,.7]}]},
- {sc:'river',cap:['Regola del <em>PARALLELOGRAMMA</em>','stesso risultato'],say:'Altro modo: lascio le due frecce attaccate nella coda e completo il <span class=k>parallelogramma</span> (righe tratteggiate). La somma è la diagonale che parte dalla coda comune.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,0],[4,0],'or','4',{lp:[0,-.7]}),ar('p2',[4,0],[0,3],'cy','',{ghost:1}),ar('c2',[0,3],[4,0],'or','',{ghost:1}),ar('s',[0,0],[4,3],'gr','somma',{lp:[.6,-.5]})]}
+ {sc:'river',cap:['Velocità reale: <em>5 b/s</em> ✓','rispetto alla riva'],say:'Pixel quindi non arriva dritto davanti: scende in diagonale e tocca la riva più a destra, a 5 blocchi al secondo.',boat:[0,0],boatTo:[4,3],arrows:[ar('s',[0,0],[4,3],'gr','5 b/s',{lp:[.5,-.5]})],shapes:[pt([4,3],'Arrivo','gr',[0,.7])]},
+ {sc:'river',cap:['Regola del <em>PARALLELOGRAMMA</em>','stesso risultato'],say:'Altro modo: lascio le due frecce attaccate nella coda e completo il <span class=k>parallelogramma</span> (frecce chiare). La somma è la diagonale che parte dalla coda comune.',boat:[0,0],arrows:[ar('p',[0,0],[0,3],'cy','3'),ar('c',[0,0],[4,0],'or','4',{lp:[0,-.7]}),ar('p2',[4,0],[0,3],'cy','',{ghost:1}),ar('c2',[0,3],[4,0],'or','',{ghost:1}),ar('s',[0,0],[4,3],'gr','somma',{lp:[.6,-.5]})]}
 ]},
 {t:'4. Vettori opposti',steps:[
- {sc:'river',cap:['CONTROCORRENTE','Pixel rema verso sinistra'],say:'Ora Pixel rema <span class=k>contro la corrente</span>, verso sinistra, a 4 b/s.',boat:[4,1.4],arrows:[ar('p',[4,1.4],[-4,0],'cy','← Pixel: 4 b/s',{lp:[0,.7]})],marks:[{p:[4,3.4],t:'Riva (punto fisso)',d:[0,.2]}]},
+ {sc:'river',cap:['CONTROCORRENTE','Pixel rema verso sinistra'],say:'Ora Pixel rema <span class=k>contro la corrente</span>, verso sinistra, a 4 b/s.',boat:[4,1.4],arrows:[ar('p',[4,1.4],[-4,0],'cy','← Pixel: 4 b/s',{lp:[0,.7]})]},
  {sc:'river',cap:['<em>4</em> CONTRO <u>4</u>!','Pixel ← 4 b/s · fiume 4 b/s →'],say:'Il fiume però spinge verso destra, sempre a 4 b/s. Stessa direzione, stesso modulo, <span class=k>verso opposto</span>.',boat:[4,1.4],arrows:[ar('p',[4,1.4],[-4,0],'cy','← Pixel: 4 b/s',{lp:[0,.7]}),ar('c',[4,1.4],[4,0],'or','Fiume: 4 b/s →',{lp:[0,.7]})]},
- {sc:'river',cap:['LE FRECCE SI ANNULLANO: <s>0 b/s</s>','vettori uguali e opposti'],say:'Le due frecce si annullano: 4 b/s (←) + 4 b/s (→) = <span class=k>0 b/s</span>. Pixel rema come un matto ma resta fermo rispetto alla riva!',boat:[4,1.4],burst:'SI ANNULLANO! (0 b/s)',arrows:[ar('p',[4,1.4],[-4,0],'cy','',{}),ar('c',[4,1.4],[4,0],'or','')],flash:FL[16]},
- {sc:'river',cap:['Quando 3 + 4 fa <em>davvero 7</em>','stessa direzione e stesso verso'],say:'Se invece Pixel rema <span class=k>a favore di corrente</span>, le frecce si mettono in fila: 3 + 4 = 7 b/s. Solo qui i moduli si sommano così.',boat:[1,1.4],boatTo:[8,1.4],arrows:[ar('p',[1,1.4],[3,0],'cy','3',{lp:[0,.7]}),ar('c',[4,1.4],[4,0],'or','4',{lp:[0,.7]}),ar('s',[1,.2],[7,0],'gr','7 b/s',{lp:[0,-.6]})],flash:FL[20]},
+ {sc:'river',cap:['LE FRECCE SI ANNULLANO: <s>0 b/s</s>','vettori uguali e opposti'],say:'Le due frecce si annullano: 4 b/s (←) + 4 b/s (→) = <span class=k>0 b/s</span>. Pixel rema come un matto ma resta fermo rispetto alla riva!',boat:[4,1.4],burst:'SI ANNULLANO! (0 b/s)',arrows:[ar('p',[4,1.4],[-4,0],'cy',''),ar('c',[4,1.4],[4,0],'or','')],flash:FL[16]},
+ {sc:'river',cap:['Quando 3 + 4 fa <em>davvero 7</em>','stessa direzione e stesso verso'],say:'Se invece Pixel rema <span class=k>a favore di corrente</span>, le frecce si mettono in fila: 3 + 4 = 7 b/s. Solo così i moduli si sommano direttamente.',boat:[1,1.4],boatTo:[8,1.4],arrows:[ar('p',[1,1.4],[3,0],'cy','3',{lp:[0,.7]}),ar('c',[4,1.4],[4,0],'or','4',{lp:[0,.7]}),ar('s',[1,.2],[7,0],'gr','7 b/s',{lp:[0,-.6]})],flash:FL[20]},
  {sc:'grid',cap:['SOTTRARRE = sommare <em>L\'OPPOSTO</em>','a − b = a + (−b)'],say:'Per fare <span class=k>a − b</span> giro b (diventa −b) e lo sommo ad a col metodo punta-coda. Qui a = (4; 1), b = (1; −2), quindi a − b = (3; 3).',arrows:[ar('a',[0,0],[4,1],'cy','a'),ar('b',[0,0],[1,-2],'or','b',{ghost:1}),ar('mb',[4,1],[-1,2],'rd','−b'),ar('d',[0,0],[3,3],'gr','a − b',{lp:[-.9,.3]})],flash:FL[21]}
 ]},
 {t:'5. Componenti e versori',steps:[
@@ -285,100 +351,142 @@ const LESSONS=[
   read:A=>{const a=A.a.v,b=A.b.v;return `a = (${fmt(a[0])}; ${fmt(a[1])}) · b = (${fmt(b[0])}; ${fmt(b[1])}) · a + b = (<b>${fmt(a[0]+b[0])}; ${fmt(a[1]+b[1])}</b>) · |a + b| = ${fmt(len([a[0]+b[0],a[1]+b[1]]))}`}}
 ]},
 {t:'6. Coordinate polari',steps:[
- {sc:'grid',cap:['<em>MODULO</em> e <u>ANOMALIA</u>','P[r; α]'],say:'Un punto si può trovare anche così: quanto è lontano dall\'origine (il <span class=k>modulo r</span>) e di che angolo devo girare dall\'asse x in senso antiorario (l\'<span class=k>anomalia α</span>). Qui P[3; π/4].',arrows:[ar('v',[0,0],[3*Math.SQRT1_2,3*Math.SQRT1_2],'ye','r = 3')],ang:'v'},
- {sc:'grid',cap:['DA POLARI A <em>CARTESIANE</em>','x = r cos α · y = r sin α'],say:'Esempio del libro: A[2; π/3]. Nel triangolo rettangolo: x = 2 · cos(π/3) = 2 · ½ = <span class=k>1</span>, y = 2 · sin(π/3) = 2 · √3/2 = <span class=k>√3</span>. Quindi A(1; √3).',arrows:[ar('v',[0,0],[1,Math.sqrt(3)],'ye','r = 2',{lp:[-.7,0]})],ang:'v',proj:'v',flash:FL[7]},
- {sc:'grid',cap:['DA CARTESIANE A <em>POLARI</em>','r = √(x² + y²) · tan α = y/x'],say:'B(−2√3; 2): r = √(12 + 4) = <span class=k>4</span>. tan α = 2/(−2√3) = −√3/3, che dà 5π/6 oppure 11π/6. B ha x negativa e y positiva, quindi è nel II quadrante: <span class=k>α = 5π/6</span> (150°).',arrows:[ar('v',[0,0],[-2*Math.sqrt(3),2],'ye','r = 4',{lp:[0,.6]})],ang:'v',proj:'v',flash:FL[19]},
- {sc:'grid',cap:['PROVA TU!','trascina il punto e leggi r e α'],say:'Trascina la punta. Guarda come <span class=k>α</span> dipende dal quadrante: la tangente da sola non basta.',arrows:[ar('v',[0,0],[-3,-2],'ye','P')],drag:['v'],ang:'v',proj:'v',
+ {sc:'grid',cap:['<em>MODULO</em> e <u>ANOMALIA</u>','libro p. C21 · P[r; α]'],say:'Oltre a (x; y) c\'è un altro modo per dire dove sta un punto: quanto è lontano dall\'origine (che ora si chiama <span class=k>polo O</span>) e di che angolo devo girare dall\'<span class=k>asse polare</span>. Il primo numero è il <span class=k>modulo r</span>, il secondo l\'<span class=k>anomalia α</span>. Qui P[3; π/4].',arrows:[ar('v',[0,0],pol(3,PI/4),'ye','r = 3')],ang:'v'},
+ {sc:'grid',cap:['DA POLARI A <em>CARTESIANE</em>','x = r cos α · y = r sin α'],say:'Esempio del libro: A[2; π/3]. Nel triangolo rettangolo: x = 2 · cos(π/3) = 2 · ½ = <span class=k>1</span>, y = 2 · sin(π/3) = 2 · √3/2 = <span class=k>√3</span>. Quindi A(1; √3).',arrows:[ar('v',[0,0],[1,R3],'ye','r = 2',{lp:[-.7,0]})],ang:'v',proj:'v',flash:FL[7]},
+ {sc:'grid',cap:['DA CARTESIANE A <em>POLARI</em>','r = √(x² + y²) · tan α = y/x'],say:'B(−2√3; 2): r = √(12 + 4) = <span class=k>4</span>. tan α = 2/(−2√3) = −√3/3, che dà 5π/6 oppure 11π/6. B ha x negativa e y positiva, quindi è nel II quadrante: <span class=k>α = 5π/6</span> (150°).',arrows:[ar('v',[0,0],[-2*R3,2],'ye','r = 4',{lp:[0,.6]})],ang:'v',proj:'v',flash:FL[19]},
+ {sc:'grid',cap:['PROVA TU!','trascina il punto e leggi r e α'],say:'Trascina la punta. Guarda come <span class=k>α</span> dipende dal quadrante: la tangente da sola non basta, devi sempre guardare dove sta il punto.',arrows:[ar('v',[0,0],[-3,-2],'ye','P')],drag:['v'],ang:'v',proj:'v',
   read:A=>{const v=A.v.v,d=deg(v);return `P(${fmt(v[0])}; ${fmt(v[1])}) → r = <b>${fmt(len(v))}</b> · α = <b>${fmt(d)}°</b> = ${radTxt(d)} · ${quad(v)}`},flash:FL[9]},
- {sc:'grid',cap:['UN GIRO IN PIÙ','[r; α] e [r; α + 2kπ]'],say:'Se giro di un altro giro completo arrivo nello stesso punto: [r; α] e [r; α + 2kπ] sono lo stesso punto. Per convenzione si usa l\'<span class=k>argomento principale</span>, con 0 ≤ α < 2π.',arrows:[ar('v',[0,0],[1,Math.sqrt(3)],'ye','[2; π/3] = [2; 7π/3]',{lp:[0,.6]})],ang:'v',spin:1,flash:FL[11]},
- {sc:'grid',cap:['DISTANZA TRA <em>DUE PUNTI</em>','teorema del coseno'],say:'A[3; 0] e B[4; π/2]: AB = √(r₁² + r₂² − 2r₁r₂ cos(α₂ − α₁)) = √(9 + 16 − 24 · cos(π/2)) = √25 = <span class=k>5</span>. Con l\'angolo retto il teorema del coseno diventa Pitagora!',arrows:[ar('a',[0,0],[3,0],'cy','A[3; 0]',{lp:[0,-.6]}),ar('b',[0,0],[0,4],'or','B[4; π/2]',{lp:[-1.4,0]}),ar('d',[3,0],[-3,4],'gr','AB = 5',{lp:[.9,.3],nohead:1})]}
+ {sc:'grid',cap:['UN GIRO IN PIÙ','[r; α] e [r; α + 2kπ]'],say:'Se giro di un altro giro completo arrivo nello stesso punto: [r; α] e [r; α + 2kπ] sono lo stesso punto. Per non confondersi si usa l\'<span class=k>argomento principale</span>, con 0 ≤ α < 2π.',arrows:[ar('v',[0,0],[1,R3],'ye','[2; π/3] = [2; 7π/3]',{lp:[0,.6]})],ang:'v',spin:1,flash:FL[11]},
+ {sc:'grid',cap:['DISTANZA TRA <em>DUE PUNTI</em>','libro p. C22 · teorema del coseno'],say:'A[3; 0] e B[4; π/2]: AB = √(r₁² + r₂² − 2r₁r₂ cos(α₂ − α₁)) = √(9 + 16 − 24 · cos(π/2)) = √25 = <span class=k>5</span>. Il teorema del coseno è un Pitagora "allargato": con l\'angolo retto il pezzo col coseno vale 0.',arrows:[ar('a',[0,0],[3,0],'cy','A[3; 0]',{lp:[0,-.6]}),ar('b',[0,0],[0,4],'or','B[4; π/2]',{lp:[-1.4,0]})],shapes:[sg([3,0],[0,4],'gr',{t:'AB = 5',lp:[.9,.3],w:5,del:1200})]}
 ]},
-{t:'7. Vettori nello spazio',steps:[
- {sc:'space',cap:['TRE ASSI: <em>x</em>, <u>y</u>, z','nello spazio'],say:'Nello spazio aggiungiamo l\'asse <span class=k>z</span> (la quota) e un terzo versore, <span class=k>k</span>. Un punto ha tre coordinate: P(x; y; z).',arrows:[ar('i',[0,0,0],[1,0,0],'rd','i'),ar('j',[0,0,0],[0,1,0],'gr','j'),ar('k',[0,0,0],[0,0,1],'cy','k')]},
- {sc:'space',cap:['v = <em>2i</em> + <u>2j</u> + k','come la diagonale di una scatola'],say:'Il vettore v = 2i + 2j + k va 2 lungo x, 2 lungo y e 1 in su. È la diagonale della "scatola" tratteggiata.',box:[2,2,1],arrows:[ar('v',[0,0,0],[2,2,1],'ye','v')]},
- {sc:'space',cap:['MODULO nello spazio','√(x² + y² + z²)'],say:'Il modulo si calcola come nel piano, con un quadrato in più: |v| = √(2² + 2² + 1²) = √9 = <span class=k>3</span>.',box:[2,2,1],arrows:[ar('v',[0,0,0],[2,2,1],'ye','|v| = 3')],flash:FL[18]}
+{t:'7. Rette in polari',steps:[
+ {sc:'grid',cap:['RETTA PER <em>L\'ORIGINE</em>','libro p. C22 · tan α = m'],say:'La retta y = mx passa per l\'origine. Tutti i suoi punti hanno lo <span class=k>stesso angolo</span> (o quello opposto, +π). Sostituendo x = r cos α e y = r sin α si ottiene semplicemente <span class=k>tan α = m</span>.',arrows:[ar('p',[0,0],[3.2,2.4],'ye','r'),ar('q',[0,0],[-2,-1.5],'pk','')],ang:'p',shapes:[line([0,0],[.8,.6],'#ffffffaa',{dash:1}),pt([3.2,2.4],'P','ye',[.5,.4])],read:()=>`Esempio: y = 0,75x → tan α = 0,75 → α ≈ 36,87° (e anche 36,87° + 180°)`},
+ {sc:'grid',cap:['L\'ASSE <em>y</em>','x = 0 → r cos α = 0'],say:'L\'asse y non ha una pendenza m. Lo scrivo partendo da x = 0: diventa <span class=k>r cos α = 0</span>, cioè α = π/2 oppure α = 3π/2.',arrows:[],shapes:[sg([0,-30],[0,30],'or',{w:7}),pt([0,3],'α = π/2','or',[1.3,0]),pt([0,-3],'α = 3π/2','or',[1.4,0])]},
+ {sc:'grid',cap:['RETTA <em>NON</em> PER L\'ORIGINE','d = r cos(θ − α)'],say:'Se la retta non passa per O, la individuo con due numeri fissi: <span class=k>d</span> = la distanza di O dalla retta (segmento OH, perpendicolare) e <span class=k>θ</span> = l\'angolo di OH. Un punto P[r; α] sta sulla retta solo se <span class=k>d = r cos(θ − α)</span>. Esempio del libro: r cos(2π/3 − α) = √3, quindi d = √3 e θ = 2π/3.',
+  arrows:[ar('h',[0,0],pol(R3,2*PI/3),'cy','d = √3',{lp:[-.8,-.2]}),ar('p',[0,0],[2,2/R3+2],'ye','r',{lp:[.4,-.2]})],ang:'h',shapes:[line(pol(R3,2*PI/3),[R3/2,.5],'or',{w:5,del:300}),pt(pol(R3,2*PI/3),'H','cy',[-.5,.5]),pt([2,2/R3+2],'P','ye',[.5,.3])]},
+ {sc:'grid',cap:['TORNO IN <em>CARTESIANE</em>','y = (√3/3)x + 2'],say:'Con la formula di sottrazione del coseno: r cos(2π/3) cos α + r sin(2π/3) sin α = √3. Ora metto r cos α = x e r sin α = y: −½x + (√3/2)y = √3, cioè <span class=k>y = (√3/3)x + 2</span>. Infatti la retta taglia l\'asse y in 2.',arrows:[],shapes:[line([0,2],[R3/2,.5],'or',{w:5}),pt([0,2],'(0; 2)','ye',[1,.2])],flash:{q:'Con quale formula ho "aperto" cos(2π/3 − α)?',o:['Sottrazione del coseno','Pitagora','Somma dei vettori'],a:0,why:'cos(a − b) = cos a cos b + sin a sin b.'}},
+ {sc:'grid',cap:['PROVA SUBITO','r cos(π/6 − α) = 2'],say:'Prova subito del libro: qui d = 2 e θ = π/6 (30°). Disegno OH lungo 2 inclinato di 30° e la retta perpendicolare in H. In cartesiane viene (√3/2)x + ½y = 2, cioè <span class=k>y = −√3 x + 4</span>.',arrows:[ar('h',[0,0],pol(2,PI/6),'cy','d = 2',{lp:[0,-.6]})],ang:'h',shapes:[line(pol(2,PI/6),[-.5,R3/2],'or',{w:5,del:400}),pt(pol(2,PI/6),'H','cy',[.5,.3]),pt([0,4],'(0; 4)','ye',[1,0])]}
+]},
+{t:'8. Circonferenza',steps:[
+ {sc:'grid',cap:['CENTRO NEL <em>POLO</em>','libro p. C23 · r = R'],say:'Se il centro è nel polo O, tutti i punti della circonferenza sono alla stessa distanza R. Quindi l\'equazione è solo <span class=k>r = R</span>. Più facile di così!',arrows:[ar('r',[0,0],pol(3,PI/5),'ye','R = 3')],shapes:[cv(()=>3,[0,2*PI],'gr',{w:5})],flash:FL[26]},
+ {sc:'grid',cap:['CENTRO <em>OVUNQUE</em>','teorema del coseno nel triangolo OPC'],say:'Se il centro è in C[r<sub>C</sub>; α<sub>C</sub>], prendo un punto P[r; α] della circonferenza e uso il teorema del coseno nel triangolo OPC: R² = r² + r<sub>C</sub>² − 2 r r<sub>C</sub> cos(α − α<sub>C</sub>). Riordinando: <span class=k>r² − 2r r<sub>C</sub> cos(α − α<sub>C</sub>) + r<sub>C</sub>² − R² = 0</span>.',view:[2,1,9],arrows:[ar('c',[0,0],pol(3,PI/6),'cy','rC'),ar('p',[0,0],[3*cos(PI/6)-.6,3*sin(PI/6)+1.4],'ye','r',{lp:[-.4,.3]})],shapes:[xy(t=>[3*cos(PI/6)+1.52*cos(t),1.5+1.52*sin(t)],[0,2*PI],'gr',{w:4}),sg(pol(3,PI/6),[3*cos(PI/6)-.6,3*sin(PI/6)+1.4],'rd',{t:'R',w:4}),pt(pol(3,PI/6),'C','cy',[.5,-.3])]},
+ {sc:'grid',cap:['ESEMPIO: <em>r² − 4r cos α + 3 = 0</em>','trucco: torno in cartesiane'],say:'Per disegnarla conviene tornare in cartesiane: r² = x² + y² e r cos α = x. Viene <span class=k>x² + y² − 4x + 3 = 0</span>, che è la circonferenza di centro C(2; 0) e raggio 1.',view:[1.5,0,7],arrows:[],shapes:[xy(t=>[2+cos(t),sin(t)],[0,2*PI],'gr',{w:5}),pt([2,0],'C(2; 0)','cy',[0,-.6]),sg([2,0],[2+cos(1),sin(1)],'rd',{t:'1',del:1500})],flash:FL[27]},
+ {sc:'grid',cap:['GIOCA CON IL <em>RAGGIO</em>','r = R'],say:'Muovi il cursore: cambiando R la circonferenza col centro nel polo si allarga o si stringe, ma l\'equazione resta sempre r = R.',arrows:[],sl:{min:1,max:5,step:.5,v:3,lab:'R'},shapes:[P=>cv(()=>P,[0,2*PI],'gr',{w:5,del:0,dur:600}),P=>sg([0,0],pol(P,PI/4),'ye',{t:'R = '+fmt(P),del:0})],read:(A,P)=>`Equazione: <b>r = ${fmt(P)}</b> · in cartesiane: x² + y² = ${fmt(P*P)}`}
+]},
+{t:'9. Parabola',steps:[
+ {sc:'grid',cap:['COS\'È LA <em>PARABOLA</em>','stessa distanza da fuoco e direttrice'],say:'La parabola è fatta da tutti i punti che hanno la <span class=k>stessa distanza</span> da un punto (il <span class=k>fuoco</span>) e da una retta (la <span class=k>direttrice</span>). Mettiamo il fuoco nel polo O e la direttrice verticale alla distanza k = 3.',view:[-2,.5,15],arrows:[],shapes:[sg([3,-30],[3,30],'pk',{w:4,dash:1}),pt([0,0],'fuoco O','ye',[-.2,-.8]),cv(a=>3/(1+cos(a)),[-PI,PI],'gr',{w:5,n:700}),sg([0,0],[-3,3*R3],'ye',{t:'OP = 6',del:2600,lp:[-.9,0]}),sg([-3,3*R3],[3,3*R3],'or',{t:'PH = 6',del:3000,dash:1,lp:[0,.5]}),pt([-3,3*R3],'P','ye',[-.6,.3]),pt([3,0],'K','pk',[.5,-.5])],flash:FL[28]},
+ {sc:'grid',cap:['TROVO <em>L\'EQUAZIONE</em>','r = k/(1 + cos α)'],say:'La distanza dal fuoco è OP = <span class=k>r</span>. La distanza dalla direttrice è PH = <span class=k>k − r cos α</span> (k meno la x del punto). Le metto uguali: r = k − r cos α. Porto tutto a sinistra e raccolgo r: r(1 + cos α) = k, quindi <span class=k>r = k / (1 + cos α)</span>.',view:[-2,.5,15],arrows:[ar('p',[0,0],[-3,3*R3],'ye','r',{lp:[-.5,0]})],ang:'p',shapes:[sg([3,-30],[3,30],'pk',{w:4,dash:1}),cv(a=>3/(1+cos(a)),[-PI,PI],'gr',{w:5,n:700,del:0,dur:600}),sg([-3,3*R3],[3,3*R3],'or',{t:'k − r cos α',dash:1,lp:[0,.5]})]},
+ {sc:'grid',cap:['GLI ALTRI <em>3 CASI</em>','dove sta la direttrice?'],say:'Se la direttrice sta da un\'altra parte cambia solo il denominatore. Muovi il cursore per vedere i quattro casi del libro (qui k = 2).',view:[0,0,13],arrows:[],sl:{min:0,max:3,step:1,v:0,lab:'Caso',f:P=>['1 + cos α','1 − cos α','1 − sin α','1 + sin α'][P]},
+  shapes:[P=>cv([a=>2/(1+cos(a)),a=>2/(1-cos(a)),a=>2/(1-sin(a)),a=>2/(1+sin(a))][P],[0,2*PI],'gr',{w:5,n:900,del:0,dur:900}),P=>{const d=[[2,0],[-2,0],[0,-2],[0,2]][P];return d[0]?sg([d[0],-30],[d[0],30],'pk',{dash:1,del:0}):sg([-30,d[1]],[30,d[1]],'pk',{dash:1,del:0})},pt([0,0],'O','ye',[-.5,-.5])],
+  read:(A,P)=>`r = k / (${['1 + cos α','1 − cos α','1 − sin α','1 + sin α'][P]}) · direttrice ${['a destra (x = k)','a sinistra (x = −k)','sotto (y = −k)','sopra (y = k)'][P]}`},
+ {sc:'grid',cap:['ESEMPIO DEL <em>LIBRO</em>','direttrice 3 = r cos α'],say:'Fuoco nel polo e direttrice 3 = r cos α. In cartesiane la direttrice è x = 3: è perpendicolare all\'asse polare, a destra, e la distanza dal fuoco è k = 3. Quindi <span class=k>r = 3 / (1 + cos α)</span>.',view:[-2,.5,15],arrows:[],shapes:[sg([3,-30],[3,30],'pk',{w:4,dash:1,t:'x = 3',lp:[.9,3]}),cv(a=>3/(1+cos(a)),[-PI,PI],'gr',{w:5,n:700}),pt([0,0],'O','ye',[-.5,-.5])],
+  flash:{q:'Se la direttrice fosse x = −2 (a sinistra del fuoco), l\'equazione sarebbe…',o:['r = 2/(1 − cos α)','r = 2/(1 + cos α)','r = 2/(1 − sin α)'],a:0,why:'Direttrice a sinistra: cambia il segno davanti al coseno.'}}
+]},
+{t:'10. Ellisse',steps:[
+ {sc:'grid',cap:['COS\'È L\'<em>ELLISSE</em>','libro p. C24 · PO + PF = 2a'],say:'L\'ellisse è fatta da tutti i punti per cui la <span class=k>somma</span> delle distanze dai due fuochi è sempre la stessa, 2a. Un fuoco lo metto nel polo O, l\'altro F a distanza 2c verso sinistra. Esempio: a = 7, c = 5.',view:[-5,0,19],arrows:[],shapes:[cv(a=>24/(7+5*cos(a)),[0,2*PI],'gr',{w:5}),pt([0,0],'O','ye',[.2,-.7]),pt([-10,0],'F','pk',[0,-.7]),sg([0,0],[0,24/7],'ye',{t:'PO',del:2700,lp:[.7,0]}),sg([-10,0],[0,24/7],'pk',{t:'PF',del:3000,lp:[0,.5]}),pt([0,24/7],'P','ye',[.5,.4])],read:()=>`PO + PF = 3,43 + 10,57 = 14 = 2a (sempre!)`},
+ {sc:'grid',cap:['L\'<em>EQUAZIONE</em>','r = (b²/a) / (1 + e cos α)'],say:'Facendo i conti (radice, quadrato, semplificazioni) il libro arriva a r = b² / (a + c cos α). Divido sopra e sotto per a e uso <span class=k>e = c/a</span>, l\'<span class=k>eccentricità</span>: <span class=k>r = (b²/a) / (1 + e cos α)</span>. Ricorda: b² = a² − c².',view:[-5,0,19],arrows:[],shapes:[cv(a=>24/(7+5*cos(a)),[0,2*PI],'gr',{w:5,del:0,dur:600}),pt([0,0],'O','ye',[.2,-.7]),pt([-10,0],'F','pk',[0,-.7]),sg([-12,0],[2,0],'cy',{t:'2a = 14',lp:[0,-1.1],del:600}),sg([-10,.2],[0,.2],'or',{t:'2c = 10',lp:[0,.7],del:1200})]},
+ {sc:'grid',cap:['GIOCA CON <em>e</em>','quanto è schiacciata?'],say:'L\'eccentricità e sta tra 0 e 1 e dice <span class=k>quanto è schiacciata</span> l\'ellisse. Con e = 0 i fuochi coincidono ed è una circonferenza. Più e si avvicina a 1, più è allungata. Muovi il cursore (qui a = 3).',view:[-2.5,0,10],arrows:[],sl:{min:0,max:.9,step:.05,v:.5,lab:'e'},shapes:[P=>cv(a=>3*(1-P*P)/(1+P*cos(a)),[0,2*PI],'gr',{w:5,del:0,dur:500}),pt([0,0],'O','ye',[.2,-.7]),P=>pt([-6*P,0],'F','pk',[0,-.7])],read:(A,P)=>`e = ${fmt(P)} · c = e·a = ${fmt(3*P)} · b² = a² − c² = ${fmt(9-9*P*P)} · r = ${fmt(3*(1-P*P))} / (1 + ${fmt(P)} cos α)`,flash:FL[29]},
+ {sc:'grid',cap:['ESEMPIO DEL <em>LIBRO</em>','F₁[10; 180°], F₂[0; 0], a = 7'],say:'2c = 10 → c = 5. a = 7. b² = 49 − 25 = <span class=k>24</span>. e = 5/7. Il secondo fuoco è a sinistra, quindi uso 1 + e cos α: r = (24/7)/(1 + (5/7)cos α), cioè <span class=k>r = 24 / (7 + 5 cos α)</span>.',view:[-5,0,19],arrows:[],shapes:[cv(a=>24/(7+5*cos(a)),[0,2*PI],'gr',{w:5}),pt([0,0],'F₂','ye',[.3,-.7]),pt([-10,0],'F₁','pk',[0,-.7])]},
+ {sc:'grid',cap:['PROVA SUBITO','F₁[6; 90°], F₂[0; 0], a = 5'],say:'Ora il secondo fuoco sta <span class=k>sopra</span> il polo: 2c = 6, c = 3, b² = 25 − 9 = 16, e = 3/5. Per il fuoco in alto si usa 1 − e sin α: <span class=k>r = 16 / (5 − 3 sin α)</span>.',view:[0,3,14],arrows:[],shapes:[cv(a=>16/(5-3*sin(a)),[0,2*PI],'gr',{w:5}),pt([0,0],'F₂ = O','ye',[1,-.3]),pt([0,6],'F₁','pk',[.7,0])],
+  flash:{q:'Se il secondo fuoco è sopra il polo, il denominatore è…',o:['1 + e cos α','1 − e sin α','1 + e sin α'],a:1,why:'Fuoco in alto: caso c del libro, 1 − e sin α.'}}
+]},
+{t:'11. Iperbole',steps:[
+ {sc:'grid',cap:['COS\'È L\'<em>IPERBOLE</em>','libro p. C26 · |PF − PO| = 2a'],say:'L\'iperbole è fatta dai punti per cui la <span class=k>differenza</span> delle distanze dai fuochi è sempre 2a. Ha <span class=k>due rami</span> separati. Qui a² + b² = c² e l\'eccentricità e è maggiore di 1. Esempio: x²/9 − y²/7 = 1, con il polo nel fuoco destro.',view:[-4,0,18],arrows:[],shapes:[cv(a=>7/(3-4*cos(a)),[0,2*PI],'gr',{w:5,n:900,max:30}),cv(a=>-7/(3+4*cos(a)),[0,2*PI],'cy',{w:5,n:900,max:30,del:1500}),pt([0,0],'O (fuoco)','ye',[.6,-.7]),pt([-8,0],'F','pk',[0,-.7])]},
+ {sc:'grid',cap:['DUE RAMI = <em>DUE EQUAZIONI</em>','ramo destro e ramo sinistro'],say:'Ramo destro: <span class=k>r = (b²/a) / (1 − e cos α)</span>. Ramo sinistro: <span class=k>r = −(b²/a) / (1 + e cos α)</span>. Perché due? r deve essere positivo, e una semiretta che parte da O può tagliare tutti e due i rami: con una sola formula non basta.',view:[-4,0,18],arrows:[ar('s',[0,0],pol(14,PI*.93),'wh','',{ghost:1})],shapes:[cv(a=>7/(3-4*cos(a)),[0,2*PI],'gr',{w:5,n:900,max:30,del:0,dur:500}),cv(a=>-7/(3+4*cos(a)),[0,2*PI],'cy',{w:5,n:900,max:30,del:0,dur:500}),pt(pol(7/(3-4*cos(PI*.93)),PI*.93),'1° incontro','gr',[0,.7]),pt(pol(-7/(3+4*cos(PI*.93)),PI*.93),'2° incontro','cy',[0,.7])],flash:FL[30]},
+ {sc:'grid',cap:['ESEMPIO DEL <em>LIBRO</em>','x²/9 − y²/7 = 1'],say:'a² = 9 e b² = 7, quindi c² = 9 + 7 = 16, c = 4, a = 3. e = c/a = <span class=k>4/3</span>. b²/a = 7/3. Le equazioni: ramo destro <span class=k>r = 7/(3 − 4 cos α)</span>, ramo sinistro <span class=k>r = −7/(3 + 4 cos α)</span>.',view:[-4,0,18],arrows:[],shapes:[cv(a=>7/(3-4*cos(a)),[0,2*PI],'gr',{w:5,n:900,max:30}),cv(a=>-7/(3+4*cos(a)),[0,2*PI],'cy',{w:5,n:900,max:30}),pt([0,0],'O','ye',[.3,-.7])]},
+ {sc:'grid',cap:['PROVA SUBITO','x²/9 − y²/25 = −1, polo nel fuoco in basso'],say:'Qui i rami sono in alto e in basso (fuochi sull\'asse y). c² = 9 + 25 = 34, c = √34, e = √34/5, a²/b = 9/5. Polo nel fuoco in basso: ramo basso <span class=k>r = 9/(5 + √34 sin α)</span>, ramo alto <span class=k>r = −9/(5 − √34 sin α)</span>.',view:[0,5,24],arrows:[],shapes:[cv(a=>9/(5+Math.sqrt(34)*sin(a)),[0,2*PI],'gr',{w:5,n:900,max:30}),cv(a=>-9/(5-Math.sqrt(34)*sin(a)),[0,2*PI],'cy',{w:5,n:900,max:30,del:1500}),pt([0,0],'O','ye',[.6,-.5]),pt([0,2*Math.sqrt(34)],'F','pk',[.6,0])]}
+]},
+{t:'12. Spirale e cardioide',steps:[
+ {sc:'grid',cap:['SPIRALE DI <em>ARCHIMEDE</em>','libro p. C29 · r = mα + q'],say:'Qui r cresce mentre l\'angolo gira: la freccia si allunga girando. Con r = α/π: a mezzo giro (α = π) r = 1, a un giro (2π) r = 2, poi 3, poi 4. La distanza tra due giri sull\'asse x si chiama <span class=k>passo</span>, ed è sempre 2.',view:[0,0,10.5],arrows:[],shapes:[cv(a=>a/PI,[0,4*PI],'or',{w:5,dur:4200}),pt([-1,0],'r = 1','ye',[0,-.6]),pt([2,0],'r = 2','ye',[0,-.6]),pt([-3,0],'r = 3','ye',[0,-.6]),pt([4,0],'r = 4','ye',[0,.6])],flash:FL[31]},
+ {sc:'grid',cap:['m <em>NEGATIVO</em>','r = −α/π · gira in senso orario'],say:'Se m è negativo, α deve essere ≤ 0 (perché r non può essere negativo). La spirale allora si sviluppa in <span class=k>senso orario</span>.',view:[0,0,10.5],arrows:[],shapes:[cv(a=>-a/PI,[0,-4*PI],'pk',{w:5,dur:4200})]},
+ {sc:'grid',cap:['r = α/π + <em>3</em>','parte da α = −3π'],say:'Con r = α/π + 3 serve α ≥ −3π (sennò r è negativo). Quindi la spirale <span class=k>parte dal polo</span> in direzione 180° e poi si allarga.',view:[0,0,10.5],arrows:[],shapes:[cv(a=>a/PI+3,[-3*PI,PI],'or',{w:5,dur:4200})]},
+ {sc:'grid',cap:['LA <em>CARDIOIDE</em>','r = R(1 + cos α)'],say:'Ha la forma di un <span class=k>cuore</span>. Prendi una circonferenza di raggio R che passa per O: la cardioide è fatta dai piedi delle perpendicolari condotte da O alle tangenti. L\'equazione è <span class=k>r = R(1 + cos α)</span>. Muovi R.',view:[1.5,0,9],arrows:[],sl:{min:.5,max:2.5,step:.25,v:1.5,lab:'R'},shapes:[P=>xy(t=>[P+P*cos(t),P*sin(t)],[0,2*PI],'#ffffff88',{w:2,dash:1,del:0,dur:400}),P=>cv(a=>P*(1+cos(a)),[0,2*PI],'rd',{w:5,del:0,dur:1500}),pt([0,0],'O','ye',[-.5,-.5])],read:(A,P)=>`r = ${fmt(P)}(1 + cos α) · per α = 0: r = ${fmt(2*P)} · per α = π: r = 0 (la punta del cuore è in O)`,flash:FL[32]}
+]},
+{t:'13. Coordinate nello spazio',steps:[
+ {sc:'space',cap:['TRE ASSI: <em>x</em>, <u>y</u>, z','libro p. C30'],say:'Nello spazio servono <span class=k>tre</span> numeri: ascissa x, ordinata y e <span class=k>quota z</span> (l\'altezza). Il punto A(x; y), sul pavimento, è l\'ombra di P sul <span class=k>piano terra</span>.',box:[2,2.5,1.5],arrows:[],shapes:[sg([2,2.5,0],[2,2.5,1.5],'ye',{t:'quota',dash:1,lp:[.6,0]}),pt([2,2.5,1.5],'P(x; y; z)','ye',[0,.6]),pt([2,2.5,0],'A(x; y)','gr',[.4,-.6])],flash:FL[34]},
+ {sc:'space',cap:['DISTANZA e <em>PUNTO MEDIO</em>','come nel piano, con z in più'],say:'Le formule del piano valgono ancora, aggiungendo z. A(2; 0; 0) e B(0; 2; 1): AB = √(2² + 2² + 1²) = √9 = <span class=k>3</span>. Il punto medio fa la media di ogni coordinata: <span class=k>M(1; 1; 0,5)</span>.',arrows:[],shapes:[sg([2,0,0],[0,2,1],'or',{w:5,t:'AB = 3',lp:[.4,.5]}),pt([2,0,0],'A','cy',[-.4,-.5]),pt([0,2,1],'B','pk',[.4,.5]),pt([1,1,.5],'M','gr',[0,-.6])]},
+ {sc:'space',cap:['VERSORI <em>i</em>, <u>j</u>, k','v = 2i + 2j + k'],say:'Come nel piano ci sono i versori, ora sono tre: <span class=k>i, j, k</span>. Il vettore v = 2i + 2j + k è la diagonale della "scatola" tratteggiata. Modulo: √(2² + 2² + 1²) = √9 = <span class=k>3</span>.',box:[2,2,1],arrows:[ar('i',[0,0,0],[1,0,0],'rd','i'),ar('j',[0,0,0],[0,1,0],'gr','j'),ar('k',[0,0,0],[0,0,1],'cy','k'),ar('v',[0,0,0],[2,2,1],'ye','|v| = 3')],flash:FL[18]},
+ {sc:'space',cap:['COORDINATE <em>SFERICHE</em>','(ρ; φ; θ) · come latitudine e longitudine'],say:'Altro modo: <span class=k>ρ</span> = quanto è lontano P dall\'origine; <span class=k>φ</span> = di quanto giro attorno all\'asse polare (da 0 a 2π); <span class=k>θ</span> = l\'angolo tra OP e l\'asse polare (da 0 a π). È come dire dove sta una città sul mappamondo.',arrows:[ar('p',[0,0,0],[2.5*sin(.9)*cos(.7),2.5*sin(.9)*sin(.7),2.5*cos(.9)],'ye','ρ')],shapes:[xy(t=>[1.4*sin(t)*cos(.7),1.4*sin(t)*sin(.7),1.4*cos(t)],[0,.9],'rd',{w:5,t:'θ'}),xy(t=>[1.6*cos(t),1.6*sin(t),0],[0,.7],'pk',{w:5,t:'φ'}),sg([2.5*sin(.9)*cos(.7),2.5*sin(.9)*sin(.7),0],[2.5*sin(.9)*cos(.7),2.5*sin(.9)*sin(.7),2.5*cos(.9)],'wh',{dash:1}),sg([0,0,0],[2.5*sin(.9)*cos(.7),2.5*sin(.9)*sin(.7),0],'wh',{dash:1}),pt([2.5*sin(.9)*cos(.7),2.5*sin(.9)*sin(.7),2.5*cos(.9)],'P','ye',[.4,.4])]},
+ {sc:'space',cap:['COORDINATE <em>CILINDRICHE</em>','(ρ; α; z) · come una lattina'],say:'Immagina una lattina con l\'asse sull\'asse polare: <span class=k>ρ</span> = quanto è lontano P dall\'asse; <span class=k>α</span> = di quanto giro; <span class=k>z</span> = a che altezza sta (la proiezione P\' sull\'asse).',arrows:[],shapes:[xy(t=>[1.8*cos(t),1.8*sin(t),0],[0,2*PI],'#ffffff99',{w:2,dash:1}),xy(t=>[1.8*cos(t),1.8*sin(t),1.6],[0,2*PI],'#ffffff99',{w:2,dash:1}),sg([0,0,1.6],[1.8*cos(.8),1.8*sin(.8),1.6],'ye',{w:5,t:'ρ'}),sg([1.8*cos(.8),1.8*sin(.8),0],[1.8*cos(.8),1.8*sin(.8),1.6],'wh',{dash:1}),xy(t=>[.9*cos(t),.9*sin(t),0],[0,.8],'pk',{w:4,t:'α'}),pt([0,0,1.6],'P\'','cy',[-.6,0]),pt([1.8*cos(.8),1.8*sin(.8),1.6],'P','ye',[.4,.5]),sg([0,0,0],[0,0,1.6],'cy',{w:5,t:'z',lp:[-.5,0]})]}
+]},
+{t:'14. Moti',steps:[
+ {sc:'grid',cap:['EQUAZIONI <em>PARAMETRICHE</em>','libro p. C31 · x = f(t), y = g(t)'],say:'Un punto che si muove disegna una curva: la <span class=k>traiettoria</span>. Per ogni istante t so dove sta: x = f(t), y = g(t). Queste sono le <span class=k>equazioni parametriche</span>, e in fisica si chiamano <span class=k>legge oraria</span>. Guarda il blocco lanciato.',view:[3,1.5,10],arrows:[],shapes:[xy(t=>[t,4-.45*(t-3)**2],[0,6],'#ffffff99',{w:2,dash:1}),{k:'mov',xy:t=>{const u=(t*1.3)%6;return[u,4-.45*(u-3)**2]},lab:t=>'t = '+fmt((t*1.3)%6),c:C.ye}]},
+ {sc:'grid',cap:['MOTO CIRCOLARE <em>UNIFORME</em>','r = R · α = α₀ + ωt'],say:'Il punto gira su una circonferenza di raggio R (equazione polare r = R). È <span class=k>uniforme</span> se percorre archi uguali in tempi uguali: la <span class=k>velocità angolare ω = (α − α₀)/(t − t₀)</span> è costante. Quindi α = α₀ + ωt e x = R cos(ωt + α₀), y = R sin(ωt + α₀). Cambia ω.',arrows:[ar('r',[0,0],[3,0],'ye','R = 3')],ang:'r',sl:{min:.2,max:2,step:.1,v:.8,lab:'ω (rad/s)'},shapes:[cv(()=>3,[0,2*PI],'#ffffff99',{w:2,dash:1})],upd:(A,P,el)=>{A.r.v=pol(3,P*el/1000)},read:(A,P)=>`ω = ${fmt(P)} rad/s · un giro dura 2π/ω = <b>${fmt(2*PI/P)} s</b>`,flash:FL[33]}
 ]}
 ];
 
-const cv=$('#cv'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1;
-function size(){const r=cv.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-new ResizeObserver(size).observe(cv);size();
+const cvs=$('#cv'),ctx=cvs.getContext('2d');let W=0,H=0,dpr=1;
+function size(){const r=cvs.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cvs.width=Math.round(W*dpr);cvs.height=Math.round(H*dpr)}
+new ResizeObserver(size).observe(cvs);size();
 
-/* texture a pixel */
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-function tex(pal,s=1){seed=s*999+3;const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=pal[Math.floor(rnd()*pal.length)];g.fillRect(x,y,1,1)}return c}
+function tex(pal,s){seed=s*999+3;const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=pal[Math.floor(rnd()*pal.length)];g.fillRect(x,y,1,1)}return c}
 const T={grass:tex(['#5fa03a','#6cb043','#579433','#73b847','#5fa03a'],1),sand:tex(['#dbd3a0','#e3dcab','#cfc690','#dbd3a0'],2),
  water:[1,2,3].map(i=>tex(['#3f76e4','#4a80ec','#3b6fd8','#4a80ec','#5b8ff0'],10+i)),plank:tex(['#a0743f','#8f6535','#b0824b','#a0743f'],4),
- leaf:tex(['#3d7a22','#4a8f2a','#326619','#4a8f2a'],5),log:tex(['#6b4a26','#5a3d1f','#7a5630'],6),roof:tex(['#7a4a2a','#6b3f22','#8a5532'],8),stone:tex(['#8a8a8a','#7a7a7a','#9a9a9a','#848484'],7)};
+ leaf:tex(['#3d7a22','#4a8f2a','#326619','#4a8f2a'],5),log:tex(['#6b4a26','#5a3d1f','#7a5630'],6),roof:tex(['#7a4a2a','#6b3f22','#8a5532'],8)};
 
-let L=0,S=0,t0=0,live={},prevIds=new Set(),parts=[],auto=false,seenFlash=new Set(),drag=null,maxSeen={};
+let L=0,S=0,t0=0,live={},P=0,prevIds=new Set(),parts=[],auto=false,seenFlash=new Set(),drag=null,maxSeen={};
 const st=()=>LESSONS[L].steps[S];
 let U=40,AX=2,AY=3.4,OX=0,OY=0;
-function geom(sc){
-  if(sc==='river'){U=H/10;const ww=W/U;AX=Math.max(1.6,Math.min(ww/2-4,4));AY=3.4}
-  else if(sc==='grid'){U=Math.min(W/(W<520?11.5:15),H/12);OX=W/2;OY=H*.64}
-  else{U=Math.min(W,H)/6.4;OX=W*.5;OY=H*.74}
+function geom(s){const sc=s.sc;
+  if(sc==='river'){U=H/10;AX=Math.max(1.6,Math.min(W/U/2-4,4));AY=3.4}
+  else if(sc==='grid'){if(s.view){const[cx,cy,sp]=s.view;U=Math.min(W,H*1.25)/sp;OX=W/2-cx*U;OY=H*.57+cy*U}else{U=Math.min(W/(W<520?11.5:15),H/12);OX=W/2;OY=H*.64}}
+  else{U=Math.min(W,H)/6.6;OX=W*.45;OY=H*.76}
 }
 function S2(p,sc){
   if(sc==='river')return[(AX+p[0])*U,H-(AY+p[1])*U];
   if(sc==='grid')return[OX+p[0]*U,OY-p[1]*U];
-  const[x,y,z]=[p[0],p[1],p[2]||0];return[OX+(y-.62*x)*U,OY-(z-.42*x+.12*y)*U];
+  const x=p[0],y=p[1],z=p[2]||0;return[OX+(y-.62*x)*U,OY-(z-.42*x+.12*y)*U];
 }
 function W2(sx,sy,sc){if(sc==='river')return[sx/U-AX,(H-sy)/U-AY];return[(sx-OX)/U,(OY-sy)/U]}
 function block(t,x,y,w=1,h=1){ctx.drawImage(t,Math.floor(x),Math.floor(y),Math.ceil(w*U)+1,Math.ceil(h*U)+1)}
+function shadowText(t,x,y){const f=ctx.fillStyle;ctx.fillStyle='#000a';ctx.fillText(t,x+2,y+2);ctx.fillStyle=f;ctx.fillText(t,x,y)}
 
 function drawRiver(now){
   const cols=Math.ceil(W/U)+1;
-  for(let gy=0;gy<10;gy++){const yy=H-(gy+1)*U;
-    for(let gx=0;gx<cols;gx++){let t=gy<2||gy>7?T.grass:gy===2||gy===7?T.sand:T.water[(gx*7+gy*3+Math.floor(now/500))%3];block(t,gx*U,yy)}}
+  for(let gy=0;gy<10;gy++){const yy=H-(gy+1)*U;for(let gx=0;gx<cols;gx++){const t=gy<2||gy>7?T.grass:gy===2||gy===7?T.sand:T.water[(gx*7+gy*3+Math.floor(now/500))%3];block(t,gx*U,yy)}}
   ctx.strokeStyle='#ffffff55';ctx.lineWidth=Math.max(2,U*.06);
   for(let i=0;i<9;i++){const x=((i*173+now*.03*U/40)%(W+60))-30,y=H-(3.3+(i*.47)%3.6)*U;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+U*.5,y);ctx.stroke()}
-  // casa e alberi sulla riva in alto
   const hx=AX*U-U*1.2,hy=H-10*U;block(T.roof,hx-U*.3,hy+U*.4,3.6,.7);block(T.plank,hx,hy+U*1.1,3,1.4);
   ctx.fillStyle='#ffe27a';ctx.fillRect(hx+U*.4,hy+U*1.4,U*.5,U*.45);ctx.fillRect(hx+U*2.1,hy+U*1.4,U*.5,U*.45);ctx.fillStyle='#5a3d1f';ctx.fillRect(hx+U*1.25,hy+U*1.6,U*.5,U*.9);
   for(const tx of [hx+U*5.5,W-U*1.6]){block(T.log,tx+U*.35,hy+U*1.2,.4,1.2);block(T.leaf,tx-U*.2,hy+U*.1,1.5,1.2)}
   block(T.plank,(AX-1.2)*U,H-2.2*U,1.4,.6);
 }
-function drawGrid(sc){
-  const c0=-Math.ceil(OX/U)-1,c1=Math.ceil((W-OX)/U)+1,r0=-Math.ceil((H-OY)/U)-1,r1=Math.ceil(OY/U)+1;
-  for(let gx=c0;gx<c1;gx++)for(let gy=r0;gy<r1;gy++)block(T.grass,OX+gx*U,OY-(gy+1)*U);
-  if(sc==='grid'){ctx.strokeStyle='#00000030';ctx.lineWidth=1;ctx.beginPath();for(let gx=c0;gx<c1;gx++){ctx.moveTo(OX+gx*U+.5,0);ctx.lineTo(OX+gx*U+.5,H)}for(let gy=r0;gy<r1;gy++){ctx.moveTo(0,OY-gy*U+.5);ctx.lineTo(W,OY-gy*U+.5)}ctx.stroke();
+function axis(p,q,l){ctx.lineCap='butt';ctx.strokeStyle='#222';ctx.lineWidth=Math.max(5,U*.2)+4;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.strokeStyle='#9a9a9a';ctx.lineWidth=Math.max(5,U*.2);ctx.stroke();
+  const a=Math.atan2(q[1]-p[1],q[0]-p[0]);ctx.font=`700 ${Math.max(16,Math.min(26,Math.round(U*.45)))}px "Pixelify Sans",monospace`;ctx.fillStyle='#fff';ctx.textAlign='center';
+  const lx=q[0]-Math.cos(a)*24+(l==='x'?0:18),ly=q[1]-Math.sin(a)*24+(l==='x'?-16:0);shadowText(l,Math.min(Math.max(lx,14),W-14),Math.max(ly,22))}
+function drawGrid(s){
+  if(s.sc==='grid'){
+    const c0=-Math.ceil(OX/U)-1,c1=Math.ceil((W-OX)/U)+1,r0=-Math.ceil((H-OY)/U)-1,r1=Math.ceil(OY/U)+1,bs=Math.max(U,26);
+    for(let x=0;x<W;x+=bs)for(let y=0;y<H;y+=bs)ctx.drawImage(T.grass,Math.floor(x),Math.floor(y),Math.ceil(bs)+1,Math.ceil(bs)+1);
+    const st1=U<22?2:1;ctx.strokeStyle='#00000030';ctx.lineWidth=1;ctx.beginPath();for(let gx=c0;gx<c1;gx++)if(gx%st1===0){ctx.moveTo(OX+gx*U+.5,0);ctx.lineTo(OX+gx*U+.5,H)}for(let gy=r0;gy<r1;gy++)if(gy%st1===0){ctx.moveTo(0,OY-gy*U+.5);ctx.lineTo(W,OY-gy*U+.5)}ctx.stroke();
     axis([0,OY],[W,OY],'x');axis([OX,H],[OX,0],'y');
-    ctx.font=`${Math.round(U*.3)}px "Pixelify Sans",monospace`;ctx.fillStyle='#fff';ctx.textAlign='center';
-    for(let k=c0+1;k<c1-1;k++)if(k&&k%2===0)shadowText(String(k),OX+k*U,OY+U*.45);
-    for(let k=r0+1;k<r1-1;k++)if(k&&k%2===0)shadowText(String(k),OX-U*.35,OY-k*U+U*.1);
+    const tk=U<20?5:U<45?2:1;ctx.font=`${Math.max(12,Math.min(18,Math.round(U*.3)))}px "Pixelify Sans",monospace`;ctx.fillStyle='#fff';ctx.textAlign='center';
+    for(let k=c0+1;k<c1-1;k++)if(k&&k%tk===0)shadowText(String(k).replace('-','−'),OX+k*U,OY+Math.max(18,U*.45));
+    for(let k=r0+1;k<r1-1;k++)if(k&&k%tk===0)shadowText(String(k).replace('-','−'),OX-Math.max(16,U*.35),OY-k*U+5);
   }else{
-    const ax=[[[0,0,0],[3.2,0,0],'x'],[[0,0,0],[0,3.4,0],'y'],[[0,0,0],[0,0,2.4],'z']];
-    for(const[a,b,l]of ax){const p=S2(a,'space'),q=S2(b,'space');axis(p,q,l)}
-    const bx=st().box;if(bx){const[x,y,z]=bx,P=(a,b,c)=>S2([a,b,c],'space');
-      ctx.setLineDash([U*.12,U*.1]);ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;
+    const bs=40;for(let x=0;x<W;x+=bs)for(let y=0;y<H;y+=bs)ctx.drawImage(T.grass,x,y,bs+1,bs+1);
+    for(const[a,b,l]of[[[0,0,0],[3.4,0,0],'x'],[[0,0,0],[0,3.6,0],'y'],[[0,0,0],[0,0,2.6],'z']])axis(S2(a,'space'),S2(b,'space'),l);
+    if(s.box){const[x,y,z]=s.box,Pp=(a,b,c)=>S2([a,b,c],'space');ctx.setLineDash([8,6]);ctx.strokeStyle='#ffffffcc';ctx.lineWidth=2;
       const E=[[[x,0,0],[x,y,0]],[[0,y,0],[x,y,0]],[[x,y,0],[x,y,z]],[[x,0,0],[x,0,z]],[[0,y,0],[0,y,z]],[[0,0,z],[x,0,z]],[[0,0,z],[0,y,z]],[[x,0,z],[x,y,z]],[[0,y,z],[x,y,z]]];
-      ctx.beginPath();for(const[a,b]of E){const p=P(...a),q=P(...b);ctx.moveTo(...p);ctx.lineTo(...q)}ctx.stroke();ctx.setLineDash([])}
+      ctx.beginPath();for(const[a,b]of E){ctx.moveTo(...Pp(...a));ctx.lineTo(...Pp(...b))}ctx.stroke();ctx.setLineDash([])}
   }
 }
-function shadowText(t,x,y){const f=ctx.fillStyle;ctx.fillStyle='#000a';ctx.fillText(t,x+2,y+2);ctx.fillStyle=f;ctx.fillText(t,x,y)}
-function axis(p,q,l){ctx.lineCap='butt';ctx.strokeStyle='#222';ctx.lineWidth=U*.2+4;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.strokeStyle='#9a9a9a';ctx.lineWidth=U*.2;ctx.stroke();
-  const a=Math.atan2(q[1]-p[1],q[0]-p[0]);ctx.font=`700 ${Math.round(U*.45)}px "Pixelify Sans",monospace`;ctx.fillStyle='#fff';ctx.textAlign='center';
-  const lx=q[0]-Math.cos(a)*U*.6+(l==='x'?0:U*.45),ly=q[1]-Math.sin(a)*U*.6+(l==='x'?-U*.35:0);shadowText(l,Math.min(Math.max(lx,14),W-14),Math.max(ly,U*.6))}
-
-function arrowDraw(a,sc,g,alpha=1){
-  if(g<=0)return;const dim=sc==='space'?3:2;
-  const tip=a.o.map((x,i)=>x+(a.v[i]||0)*g);if(dim===2&&len([a.v[0]*g,a.v[1]*g])<.01)return;
-  const p=S2(a.o,sc),q=S2(tip,sc),ang=Math.atan2(q[1]-p[1],q[0]-p[0]),L2=Math.hypot(q[0]-p[0],q[1]-p[1]),hw=Math.min(U*.5,L2*.6),lw=Math.max(4,U*.17);
-  ctx.globalAlpha=alpha;ctx.lineCap='square';
-  const e=[q[0]-Math.cos(ang)*hw*.8,q[1]-Math.sin(ang)*hw*.8];
-  const line=(w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...(a.nohead?q:e));ctx.stroke()};
-  line(lw+5,'#111');line(lw,a.c);
-  if(!a.nohead){ctx.beginPath();ctx.moveTo(...q);ctx.lineTo(q[0]-Math.cos(ang-.5)*hw,q[1]-Math.sin(ang-.5)*hw);ctx.lineTo(q[0]-Math.cos(ang+.5)*hw,q[1]-Math.sin(ang+.5)*hw);ctx.closePath();ctx.fillStyle=a.c;ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.stroke();ctx.fill()}
-  ctx.globalAlpha=1;
-  if(a.lab&&g>.95){const m=[(p[0]+q[0])/2,(p[1]+q[1])/2],n=[-Math.sin(ang),Math.cos(ang)];let lp=a.lp?[a.lp[0]*U,-a.lp[1]*U]:[n[0]*U*.6*(n[1]>0?-1:1),n[1]*U*.6*(n[1]>0?-1:1)];
-    if(!a.lp&&sc!=='river'&&Math.abs(n[1])<.3)lp=[U*.4*(n[0]>0?1:-1)*(Math.abs(n[0])),-U*.4];
-    tag(a.lab,m[0]+lp[0],m[1]+lp[1],a.c)}
-}
-function tag(t,x,y,c){ctx.font=`600 ${Math.max(13,Math.round(U*.34))}px "Pixelify Sans",monospace`;const w=ctx.measureText(t).width+12,h=Math.max(13,U*.34)+10;
+function tag(t,x,y,c){const fs=Math.max(13,Math.min(19,Math.round(U*.34)));ctx.font=`600 ${fs}px "Pixelify Sans",monospace`;const w=ctx.measureText(t).width+12,h=fs+10;
   x=Math.min(Math.max(x,w/2+4),W-w/2-4);y=Math.min(Math.max(y,h/2+4),H-h/2-4);
   ctx.fillStyle='#000000b8';ctx.fillRect(x-w/2,y-h/2,w,h);ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+1);ctx.textBaseline='alphabetic'}
-
+function arrowDraw(a,sc,g,alpha=1){
+  if(g<=0)return;
+  const tip=a.o.map((x,i)=>x+(a.v[i]||0)*g),p=S2(a.o,sc),q=S2(tip,sc),ang=Math.atan2(q[1]-p[1],q[0]-p[0]),L2=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L2<2)return;
+  const hw=Math.min(Math.max(14,Math.min(26,U*.5)),L2*.6),lw=Math.max(4,Math.min(10,U*.17));
+  ctx.globalAlpha=alpha;ctx.lineCap='square';
+  const e=[q[0]-Math.cos(ang)*hw*.8,q[1]-Math.sin(ang)*hw*.8];
+  const ln=(w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...e);ctx.stroke()};
+  ln(lw+5,'#111');ln(lw,a.c);
+  ctx.beginPath();ctx.moveTo(...q);ctx.lineTo(q[0]-Math.cos(ang-.5)*hw,q[1]-Math.sin(ang-.5)*hw);ctx.lineTo(q[0]-Math.cos(ang+.5)*hw,q[1]-Math.sin(ang+.5)*hw);ctx.closePath();ctx.fillStyle=a.c;ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.stroke();ctx.fill();
+  ctx.globalAlpha=1;
+  if(a.lab&&g>.95){const m=[(p[0]+q[0])/2,(p[1]+q[1])/2],n=[-Math.sin(ang),Math.cos(ang)],s=n[1]>0?-1:1,uu=Math.min(Math.max(U,30),60);const lp=a.lp?[a.lp[0]*uu,-a.lp[1]*uu]:[n[0]*uu*.6*s,n[1]*uu*.6*s];tag(a.lab,m[0]+lp[0],m[1]+lp[1],a.c)}
+}
 function drawBoat(p){
   const[x,y]=S2(p,'river'),u=U;ctx.save();ctx.translate(x,y+Math.sin(performance.now()/300)*u*.04);
   ctx.fillStyle='#00000040';ctx.fillRect(-u*.55+4,-u*.75+6,u*1.1,u*1.5);
@@ -391,157 +499,266 @@ function drawBoat(p){
   ctx.restore();
 }
 const ease=k=>k<=0?0:k>=1?1:1-Math.pow(1-k,3);
-
+const offs=d=>{const uu=Math.min(Math.max(U,30),60);return d?[d[0]*uu,-d[1]*uu]:[0,0]};
+function drawShapes(s,sc,el){
+  for(let sh of s.shapes||[]){if(typeof sh==='function')sh=sh(P,el);if(!sh)continue;const del=sh.del??400;
+    if(sh.k==='cv'){const pr=reduce?1:ease((el-del)/(sh.dur||2600));if(pr<=0)continue;const[a0,a1]=sh.a,n=sh.n||500,m=Math.round(n*pr);
+      ctx.beginPath();let pen=false,last=null;
+      for(let i=0;i<=m;i++){const t=a0+(a1-a0)*i/n;let p;if(sh.f){const r=sh.f(t,P);if(!(r>=0)||r>(sh.max||40)){pen=false;last=null;continue}p=pol(r,t)}else p=sh.xy(t,P);const q=S2(p,sc);
+        if(!isFinite(q[0])||!isFinite(q[1])||(last&&Math.hypot(q[0]-last[0],q[1]-last[1])>W/2)){pen=false;last=null;continue}pen?ctx.lineTo(...q):ctx.moveTo(...q);pen=true;last=q}
+      ctx.setLineDash(sh.dash?[8,7]:[]);ctx.lineJoin='round';ctx.lineCap='round';if(!sh.dash){ctx.strokeStyle='#111';ctx.lineWidth=(sh.w||4)+4;ctx.stroke()}ctx.strokeStyle=sh.c;ctx.lineWidth=sh.w||4;ctx.stroke();ctx.setLineDash([]);
+      if(sh.t&&pr>.97){const tt=a0+(a1-a0)*.5,pp=sh.f?pol(sh.f(tt,P),tt):sh.xy(tt,P),q=S2(pp,sc);tag(sh.t,q[0]+16,q[1]-14,sh.c)}}
+    else if(sh.k==='sg'){const k=reduce?1:ease((el-del)/450);if(k<=0)continue;const p=S2(sh.p,sc),q0=S2(sh.q,sc),q=[p[0]+(q0[0]-p[0])*k,p[1]+(q0[1]-p[1])*k];
+      ctx.setLineDash(sh.dash?[8,7]:[]);ctx.lineCap='round';if(!sh.dash){ctx.strokeStyle='#111';ctx.lineWidth=(sh.w||3)+4;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke()}
+      ctx.strokeStyle=sh.c;ctx.lineWidth=sh.w||3;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.setLineDash([]);
+      if(sh.t&&k>.97){const o=offs(sh.lp||[0,.5]),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;tag(sh.t,Math.min(Math.max(mx,0),W)+o[0],Math.min(Math.max(my,0),H)+o[1],sh.c)}}
+    else if(sh.k==='pt'){const k=reduce?1:ease((el-del-300)/400);if(k<=0)continue;const p=S2(sh.p,sc);ctx.globalAlpha=k;ctx.fillStyle=sh.c;ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],Math.max(5,Math.min(9,U*.2)),0,7);ctx.fill();ctx.stroke();
+      if(sh.t){const o=offs(sh.d||[0,.6]);tag(sh.t,p[0]+o[0],p[1]+o[1],sh.c)}ctx.globalAlpha=1}
+    else if(sh.k==='mov'){const t=el/1000,p=sh.xy(t,P),q=S2(p,sc);ctx.fillStyle=sh.c;ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.fillRect(q[0]-9,q[1]-9,18,18);ctx.strokeRect(q[0]-9,q[1]-9,18,18);tag(sh.lab(t,P),q[0],q[1]-28,sh.c)}
+  }
+}
 function frame(now){
-  const s=st(),sc=s.sc,el=now-t0;geom(sc);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
-  if(sc==='river')drawRiver(now);else drawGrid(sc);
-  // catena e somma
-  for(const[b,a]of s.chain||[]){live[b].o=[live[a].o[0]+live[a].v[0],live[a].o[1]+live[a].v[1]]}
+  const s=st(),sc=s.sc,el=now-t0;geom(s);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;
+  if(sc==='river')drawRiver(now);else drawGrid(s);
+  if(s.upd&&!drag)s.upd(live,P,el);
+  for(const[b,a]of s.chain||[])live[b].o=[live[a].o[0]+live[a].v[0],live[a].o[1]+live[a].v[1]];
   const arrs=s.arrows.map(a=>live[a.id]);
   if(s.sum){const[a,b]=s.sum.of.map(i=>live[i]);arrs.push({id:s.sum.id,o:a.o,v:[a.v[0]+b.v[0],a.v[1]+b.v[1]],c:s.sum.c,lab:'a + b',lp:[.6,-.5]})}
-  // linea di direzione
-  if(s.line){const a=live[s.line],n=len(a.v),d=[a.v[0]/n,a.v[1]/n],p=S2([a.o[0]-d[0]*20,a.o[1]-d[1]*20],sc),q=S2([a.o[0]+d[0]*20,a.o[1]+d[1]*20],sc);
-    ctx.setLineDash([U*.25,U*.18]);ctx.strokeStyle='#ffffffb0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.setLineDash([])}
-  // triangolo
-  if(s.tri){const k=ease((el-1200)/600);if(k>0){ctx.globalAlpha=k;ctx.fillStyle='#3fe0f040';ctx.beginPath();s.tri.p.forEach((p,i)=>{const q=S2(p,sc);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.fill();
-    const r=S2(s.tri.p[s.tri.r],sc);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(r[0],r[1],U*.35,U*.35);tag('90°',r[0]+U*.75,r[1]+U*.3,C.ye);ctx.globalAlpha=1}}
-  // proiezioni
-  if(s.proj){const a=live[s.proj],t=[a.o[0]+a.v[0],a.o[1]+a.v[1]],q=S2(t,sc),px=S2([t[0],0],sc),py=S2([0,t[1]],sc),k=ease((el-700)/500);
+  if(s.line){const a=live[s.line],n=len(a.v),d=[a.v[0]/n,a.v[1]/n],p=S2([a.o[0]-d[0]*30,a.o[1]-d[1]*30],sc),q=S2([a.o[0]+d[0]*30,a.o[1]+d[1]*30],sc);
+    ctx.setLineDash([12,9]);ctx.strokeStyle='#ffffffb0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.setLineDash([])}
+  if(s.tri){const k=reduce?1:ease((el-1200)/600);if(k>0){ctx.globalAlpha=k;ctx.fillStyle='#3fe0f040';ctx.beginPath();s.tri.p.forEach((p,i)=>{const q=S2(p,sc);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.fill();
+    const r=S2(s.tri.p[s.tri.r],sc),cs=Math.max(10,Math.min(18,U*.35));ctx.strokeStyle='#fff';ctx.lineWidth=2;if(sc==='river'){ctx.strokeRect(r[0],r[1],cs,cs);tag('90°',r[0]+U*.75,r[1]+U*.3,C.ye)}else ctx.strokeRect(r[0]-cs,r[1],cs,-cs);ctx.globalAlpha=1}}
+  drawShapes(s,sc,el);
+  if(s.proj){const a=live[s.proj],t=[a.o[0]+a.v[0],a.o[1]+a.v[1]],q=S2(t,sc),px=S2([t[0],0],sc),py=S2([0,t[1]],sc),k=reduce?1:ease((el-700)/500),uu=Math.min(Math.max(U,30),60);
     if(k>0){ctx.globalAlpha=k;ctx.setLineDash([6,6]);ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(...q);ctx.lineTo(...px);ctx.moveTo(...q);ctx.lineTo(...py);ctx.stroke();ctx.setLineDash([]);
-      tag('x = '+fmt(t[0]),px[0],px[1]+(t[1]>=0?U*.55:-U*.55),'#ff9a9a');tag('y = '+fmt(t[1]),py[0]+(t[0]>=0?-U*1.1:U*1.1),py[1],'#9aff9a');ctx.globalAlpha=1}}
-  // angolo
-  if(s.ang){const a=live[s.ang];let d=deg(a.v)*Math.PI/180;if(s.spin)d+=2*Math.PI*ease((el-800)/2200);const o=S2(a.o,sc),r=U*.9,k=ease((el-500)/900);
-    if(k>0){ctx.strokeStyle=C.rd;ctx.lineWidth=4;ctx.beginPath();const steps=60;for(let i=0;i<=steps;i++){const t=d*k*i/steps,x=o[0]+Math.cos(t)*r*(1+(s.spin?t/(2*Math.PI)*.35:0)),y=o[1]-Math.sin(t)*r*(1+(s.spin?t/(2*Math.PI)*.35:0));i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
-      const m=d*k/2;if(k>.95)tag('α = '+fmt(deg(a.v))+'°',o[0]+Math.cos(m)*r*1.9,o[1]-Math.sin(m)*r*1.9+U*.5,C.rd)}}
-  // frecce
+      tag('x = '+fmt(t[0]),px[0],px[1]+(t[1]>=0?uu*.6:-uu*.6),'#ff9a9a');tag('y = '+fmt(t[1]),py[0]+(t[0]>=0?-uu*1.2:uu*1.2),py[1],'#9aff9a');ctx.globalAlpha=1}}
+  if(s.ang){const a=live[s.ang];let d=deg(a.v)*PI/180;if(s.spin)d+=2*PI*(reduce?1:ease((el-800)/2200));const o=S2(a.o,sc),r=Math.min(Math.max(U*.9,26),48),k=reduce?1:ease((el-500)/900);
+    if(k>0){ctx.strokeStyle=C.rd;ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<=80;i++){const t=d*k*i/80,g=1+(s.spin?t/(2*PI)*.35:0);const x=o[0]+Math.cos(t)*r*g,y=o[1]-Math.sin(t)*r*g;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+      const m=(d%(2*PI))*k/2;if(k>.95)tag('α = '+fmt(deg(a.v))+'°',o[0]+Math.cos(m)*(r+34),o[1]-Math.sin(m)*(r+34)+10,C.rd)}}
   arrs.forEach((a,i)=>{const def=s.arrows.find(x=>x.id===a.id)||{};let g=1,o=a.o;
     if(!prevIds.has(a.id)&&!drag)g=reduce?1:ease((el-300-i*350)/700);
-    if(def.o0){const k=reduce?1:ease((el-500)/1000);o=a.o.map((x,j)=>def.o0[j]+(x-def.o0[j])*k);g=prevIds.has(a.id)?1:g}
+    if(def.o0){const k=reduce?1:ease((el-500)/1000);o=a.o.map((x,j)=>def.o0[j]+(x-def.o0[j])*k)}
     arrowDraw(Object.assign({},a,{o}),sc,g,a.ghost?.45:1)});
   if(sc==='river'){let b=s.boat;if(s.boatTo){const k=reduce?1:ease((el-900)/2600);b=[b[0]+(s.boatTo[0]-b[0])*k,b[1]+(s.boatTo[1]-b[1])*k]}drawBoat(b)}
-  for(const m of s.marks||[]){const p=S2(m.p,sc),k=ease((el-900)/400);if(k<=0)continue;ctx.globalAlpha=k;if(m.dot){ctx.fillStyle=C.gr;ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p[0],p[1],U*.22,0,7);ctx.fill();ctx.stroke()}
-    tag(m.t,p[0]+(m.d?m.d[0]*U:0),p[1]-(m.d?m.d[1]*U:0),'#9aff9a');ctx.globalAlpha=1}
-  if(s.burst){const k=(el-500)/1000;for(const q of parts){const tt=Math.max(0,k);ctx.fillStyle=q.c;const x=q.x+q.vx*tt*U,y=q.y+q.vy*tt*U+tt*tt*U*2;ctx.globalAlpha=Math.max(0,1-tt*.6);ctx.fillRect(x,y,U*.22,U*.22)}ctx.globalAlpha=1;
+  if(s.burst){const k=(el-500)/1000;for(const q of parts){const tt=Math.max(0,k);ctx.fillStyle=q.c;ctx.globalAlpha=Math.max(0,1-tt*.6);ctx.fillRect(q.x+q.vx*tt*U,q.y+q.vy*tt*U+tt*tt*U*2,U*.22,U*.22)}ctx.globalAlpha=1;
     if(el>500){const p=S2(s.boat,sc);tag(s.burst,p[0],p[1]-U*1.6,C.rd)}}
-  if(auto&&!flashOpen&&!drag&&el>(s.dur||7500)){if(S<LESSONS[L].steps.length-1)go(S+1);else{auto=false;$('#auto').textContent='▶ Auto'}}
+  if(auto&&!flashOpen&&!drag&&el>(s.dur||9000)){if(S<LESSONS[L].steps.length-1)go(S+1);else{auto=false;$('#auto').textContent='▶ Auto'}}
   requestAnimationFrame(frame);
 }
 
 function go(n,lesson=L){
   const same=lesson===L&&n===S+1;prevIds=same?new Set(st().arrows.map(a=>a.id)):new Set();
   L=lesson;S=n;const s=st();t0=performance.now();live={};
-  for(const a of s.arrows)live[a.id]={id:a.id,o:a.o.slice(),v:a.v.slice(),c:a.c,lab:a.lab,lp:a.lp,ghost:a.ghost,nohead:a.nohead};
-  maxSeen[L]=Math.max(maxSeen[L]||0,S);
+  for(const a of s.arrows)live[a.id]={id:a.id,o:a.o.slice(),v:a.v.slice(),c:a.c,lab:a.lab,lp:a.lp,ghost:a.ghost};
+  P=s.sl?s.sl.v:0;maxSeen[L]=Math.max(maxSeen[L]||0,S);
   const cap=$('#cap');cap.innerHTML=`<b>${s.cap[0]}</b><span>${s.cap[1]}</span>`;cap.classList.remove('pop');void cap.offsetWidth;cap.classList.add('pop');
-  $('#say').innerHTML=s.say;cv.style.touchAction=s.drag?'none':'';
-  parts=[];if(s.burst){geom(s.sc);const p=S2(s.boat,s.sc);for(let i=0;i<22;i++)parts.push({x:p[0],y:p[1],vx:(rnd()-.5)*6,vy:-rnd()*4,c:['#ff4040','#ffd02a','#ff8a2a'][i%3]})}
+  $('#say').innerHTML=s.say;cvs.style.touchAction=s.drag?'none':'pan-y';
+  $('#sl').innerHTML=s.sl?`<label for="slr">${s.sl.lab}</label><input type="range" id="slr" min="${s.sl.min}" max="${s.sl.max}" step="${s.sl.step}" value="${s.sl.v}"><b id="slv"></b>`:'';
+  if(s.sl){const r=$('#slr'),show=()=>{$('#slv').textContent=s.sl.f?s.sl.f(P):fmt(P)};show();r.oninput=()=>{P=+r.value;show();readout()}}
+  parts=[];if(s.burst){geom(s);const p=S2(s.boat,s.sc);for(let i=0;i<22;i++)parts.push({x:p[0],y:p[1],vx:(rnd()-.5)*6,vy:-rnd()*4,c:['#ff4040','#ffd02a','#ff8a2a'][i%3]})}
   readout();
   $('#dots').innerHTML=LESSONS[L].steps.map((_,i)=>`<i class="${i===S?'on':i<=maxSeen[L]?'seen':''}"></i>`).join('');
   $('#prev').disabled=S===0;$('#next').textContent=S===LESSONS[L].steps.length-1?(L<LESSONS.length-1?'Prossima lezione ▶':'Fine ✓'):'Avanti ▶';
   document.querySelectorAll('#lessons button').forEach((b,i)=>b.classList.toggle('on',i===L));
   if(s.drag&&auto){auto=false;$('#auto').textContent='▶ Auto'}
   const key=L+'-'+S;$('#flash').hidden=true;flashOpen=false;
-  if(s.flash&&!seenFlash.has(key)){setTimeout(()=>{if(L+'-'+S!==key)return;seenFlash.add(key);flashOpen=true;const f=$('#flash');f.hidden=false;flashUI(f,s.flash,()=>{f.hidden=true;flashOpen=false;t0=performance.now()-2000})},reduce?300:2600)}
+  if(s.flash&&!seenFlash.has(key)){setTimeout(()=>{if(L+'-'+S!==key)return;seenFlash.add(key);flashOpen=true;snd('open');const f=$('#flash');f.hidden=false;flashUI(f,s.flash,()=>{f.hidden=true;flashOpen=false;t0=performance.now()-4000})},reduce?300:3200)}
   if(S===LESSONS[L].steps.length-1&&!done[L]){done[L]=1;addXP(20);renderLessons()}
 }
-function readout(){const s=st();$('#read').innerHTML=s.read?s.read(live):''}
-function renderLessons(){$('#lessons').innerHTML=LESSONS.map((l,i)=>`<button class="btn${done[i]?' done':''}" data-l="${i}">${l.t}</button>`).join('');
-  document.querySelectorAll('#lessons button').forEach(b=>b.onclick=()=>go(0,+b.dataset.l));document.querySelectorAll('#lessons button').forEach((b,i)=>b.classList.toggle('on',i===L))}
+function readout(){const s=st();$('#read').innerHTML=s.read?s.read(live,P):''}
+function renderLessons(){$('#lessons').innerHTML=LESSONS.map((l,i)=>`<button class="btn${done[i]?' done':''}${i===L?' on':''}" data-l="${i}">${l.t}</button>`).join('');
+  document.querySelectorAll('#lessons button').forEach(b=>b.onclick=()=>{go(0,+b.dataset.l);b.scrollIntoView({block:'nearest',inline:'center'})})}
 renderLessons();
-$('#next').onclick=()=>{if(S<LESSONS[L].steps.length-1)go(S+1);else if(L<LESSONS.length-1)go(0,L+1);else{$('#say').innerHTML='Hai finito tutte le lezioni! Passa agli <span class=k>esercizi sul quaderno</span> o alla <span class=k>sfida flash</span>.'}};
+$('#next').onclick=()=>{if(S<LESSONS[L].steps.length-1)go(S+1);else if(L<LESSONS.length-1)go(0,L+1);else $('#say').innerHTML='Hai finito tutte le lezioni! Passa agli <span class=k>esercizi con il tutor</span> o alla <span class=k>sfida flash</span>.'};
 $('#prev').onclick=()=>{if(S>0)go(S-1)};
-$('#rep').onclick=()=>{prevIds=new Set();const k=L+'-'+S;seenFlash.delete(k);go(S)};
+$('#rep').onclick=()=>{seenFlash.delete(L+'-'+S);const s=S;S=-5;go(s)};
 $('#auto').onclick=()=>{auto=!auto;$('#auto').textContent=auto?'❚❚ Pausa':'▶ Auto';t0=performance.now()-3000};
-// trascinamento
-function evPos(e){const r=cv.getBoundingClientRect();return W2(e.clientX-r.left,e.clientY-r.top,st().sc)}
-cv.addEventListener('pointerdown',e=>{const s=st();if(!s.drag)return;const p=evPos(e);let best=null,bd=1.2;
+function evPos(e){const r=cvs.getBoundingClientRect();return W2(e.clientX-r.left,e.clientY-r.top,st().sc)}
+cvs.addEventListener('pointerdown',e=>{const s=st();if(!s.drag)return;const p=evPos(e);let best=null,bd=1.3;
   for(const id of s.drag){const a=live[id],t=[a.o[0]+a.v[0],a.o[1]+a.v[1]],d=Math.hypot(t[0]-p[0],t[1]-p[1]);if(d<bd){bd=d;best=id}}
-  if(best){drag=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const p=evPos(e),a=live[drag];let v=[Math.round(p[0]-a.o[0]),Math.round(p[1]-a.o[1])];
+  if(best){drag=best;cvs.setPointerCapture(e.pointerId);e.preventDefault()}});
+cvs.addEventListener('pointermove',e=>{if(!drag)return;const p=evPos(e),a=live[drag];let v=[Math.round(p[0]-a.o[0]),Math.round(p[1]-a.o[1])];
   v=[Math.max(-6,Math.min(6,v[0])),Math.max(-4,Math.min(4,v[1]))];if(v[0]===0&&v[1]===0)return;if(v[0]!==a.v[0]||v[1]!==a.v[1]){a.v=v;readout()}});
-const end=()=>{drag=null};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-document.fonts&&document.fonts.ready.then(()=>{});
+const end=()=>{drag=null};cvs.addEventListener('pointerup',end);cvs.addEventListener('pointercancel',end);
+document.addEventListener('keydown',e=>{if($('#t-lez').hidden||e.target.closest('input'))return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
 go(0,0);requestAnimationFrame(frame);
 
-/* ---------- esercizi ---------- */
+/* ---------- esercizi con tutor ---------- */
 const V=s=>`<span class="v">${s}</span>`;
 const fig=(vs,r=[-1,9,-1,9])=>({vs,r});
+const n=(v,l,x={})=>Object.assign({t:'n',v,l},x),ch=(o,a)=>({t:'c',o,a});
 const EX=[
-{lv:'facile',t:`Pixel rema a 6 b/s verso l'altra riva. La corrente lo spinge di lato a 8 b/s. Con che velocità si muove rispetto alla riva?`,a:[{l:'v =',x:10,u:'b/s'}],h:'Le due frecce sono perpendicolari: pensa a un triangolo rettangolo.',
- s:['Le due velocità sono perpendicolari (90°).','Punta-coda → triangolo rettangolo con cateti 6 e 8.','v = √(6² + 8²)','v = √(36 + 64) = √100','v = 10 b/s'],f:{at:2,q:'Che teorema uso adesso?',o:['Talete','Pitagora','Euclide'],a:1,why:'Triangolo rettangolo: Pitagora.'},
- g:fig([[0,0,0,6,'#0e7fb0','6'],[0,6,8,0,'#d97706','8'],[0,0,8,6,'#15803d','v']])},
-{lv:'facile',t:`Pixel rema controcorrente a 7 b/s. Il fiume scorre a 3 b/s nel verso opposto. Quanto vale la velocità risultante?`,a:[{l:'v =',x:4,u:'b/s'}],h:'Stessa direzione, versi opposti: i moduli non si sommano.',
- s:['Stessa direzione, versi opposti.','Sottraggo i moduli: 7 − 3','v = 4 b/s, nel verso di Pixel (vince il più grande)'],f:{at:1,q:'Con versi opposti i moduli…',o:['si sommano','si sottraggono','si moltiplicano'],a:1,why:'Una spinta "mangia" l\'altra.'},
- g:fig([[8,5,-7,0,'#0e7fb0','7'],[1,3,3,0,'#d97706','3'],[8,1,-4,0,'#15803d','4']])},
-{lv:'facile',t:`Due amici spingono un carrello pieno di blocchi nella stessa direzione e nello stesso verso, con forze di 5 N e 2 N. Quanto vale la forza totale?`,a:[{l:'F =',x:7,u:'N'}],h:'Frecce allineate e nello stesso verso.',
- s:['Stessa direzione e stesso verso:','i moduli si sommano.','F = 5 + 2 = 7 N'],g:fig([[0,4,5,0,'#0e7fb0','5'],[5,4,2,0,'#d97706','2'],[0,2,7,0,'#15803d','7']])},
-{lv:'facile',t:`${V('a')} = (2; 3) e ${V('b')} = (4; −1). Calcola ${V('s')} = ${V('a')} + ${V('b')}.`,a:[{l:'s<sub>x</sub> =',x:6},{l:'s<sub>y</sub> =',x:2}],h:'Somma x con x e y con y.',
- s:['Sommo le componenti x: 2 + 4 = 6','Sommo le componenti y: 3 + (−1) = 2','s = (6; 2)'],g:fig([[0,0,2,3,'#0e7fb0','a'],[2,3,4,-1,'#d97706','b'],[0,0,6,2,'#15803d','s']])},
-{lv:'facile',t:`Calcola il modulo di ${V('v')} = (−6; 8).`,a:[{l:'|v| =',x:10}],h:'|v| = √(x² + y²). Attenzione al segno del quadrato.',
- s:['|v| = √((−6)² + 8²)','(−6)² = 36, perché meno per meno fa più','|v| = √(36 + 64) = √100','|v| = 10'],f:{at:1,q:'(−6)² vale…',o:['−36','36','12'],a:1,why:'(−6)·(−6) = +36.'},g:fig([[7,0,-6,8,'#15803d','v']],[-1,9,-1,9])},
-{lv:'medio',t:`${V('v')} = 3${V('i')} − 4${V('j')}. Scrivi le componenti di 2${V('v')} e calcola il modulo di ${V('v')}.`,a:[{l:'2v: x =',x:6},{l:'y =',x:-8},{l:'|v| =',x:5}],h:'Il numero davanti a i è la x, quello davanti a j è la y.',
- s:['v = (3; −4)','2v = (2·3; 2·(−4)) = (6; −8)','|v| = √(3² + (−4)²) = √(9 + 16)','|v| = √25 = 5']},
-{lv:'medio',t:`${V('a')} = (5; 1) e ${V('b')} = (2; −3). Calcola ${V('d')} = ${V('a')} − ${V('b')} e il suo modulo.`,a:[{l:'d<sub>x</sub> =',x:3},{l:'d<sub>y</sub> =',x:4},{l:'|d| =',x:5}],h:'a − b = a + (−b). Prima trova −b.',
- s:['a − b = a + (−b)','−b = (−2; 3)','d = (5 − 2; 1 + 3) = (3; 4)','|d| = √(9 + 16) = √25 = 5'],f:{at:1,q:'−(2; −3) = ?',o:['(−2; 3)','(2; 3)','(−2; −3)'],a:0,why:'Cambio segno a tutte e due le componenti.'},
- g:fig([[0,0,5,1,'#0e7fb0','a'],[5,1,-2,3,'#b91c1c','−b'],[0,0,3,4,'#15803d','d']])},
-{lv:'libro',t:`(Libro p. C21) Date le coordinate polari del punto A[2; π/3], determina le sue coordinate cartesiane.`,a:[{l:'x =',x:1},{l:'y =',x:Math.sqrt(3)}],h:'x = r cos α, y = r sin α. Puoi scrivere √3 come "√3" o "sqrt(3)".',
- s:['x = r cos α = 2 · cos(π/3)','x = 2 · ½ = 1','y = r sin α = 2 · sin(π/3)','y = 2 · √3/2 = √3 ≈ 1,73','A(1; √3)'],f:{at:3,q:'sin(π/3) vale…',o:['1/2','√3/2','√2/2'],a:1,why:'π/3 = 60°: seno √3/2.'},g:fig([[0,0,1,1.73,'#15803d','r = 2']],[-1,4,-1,4])},
-{lv:'libro',t:`(Prova subito p. C22) Scrivi in coordinate cartesiane il punto P[3; π/4].`,a:[{l:'x =',x:3*Math.SQRT1_2},{l:'y =',x:3*Math.SQRT1_2}],h:'cos(π/4) = sin(π/4) = √2/2.',
- s:['x = 3 · cos(π/4) = 3 · √2/2','y = 3 · sin(π/4) = 3 · √2/2','P(3√2/2; 3√2/2) ≈ (2,12; 2,12)']},
-{lv:'libro',t:`(Libro p. C22) Date le coordinate cartesiane del punto B(−2√3; 2), determina le sue coordinate polari. Scrivi α in gradi o in radianti.`,a:[{l:'r =',x:4},{l:'α =',x:150,ang:1}],h:'Prima r con Pitagora, poi tan α = y/x. Guarda il quadrante!',
- s:['r = √((−2√3)² + 2²) = √(12 + 4) = √16 = 4','tan α = 2 / (−2√3) = −1/√3 = −√3/3','due possibilità: α = 5π/6 oppure α = 11π/6','B ha x < 0 e y > 0: è nel II quadrante','α = 5π/6 (cioè 150°)'],f:{at:3,q:'In che quadrante sta B(−2√3; 2)?',o:['I','II','III','IV'],a:1,why:'x negativa, y positiva.'},g:fig([[4,0,-3.46,2,'#15803d','r']],[-1,5,-1,5])},
-{lv:'libro',t:`(Prova subito p. C22) Scrivi in coordinate polari il punto Q(−4; 0).`,a:[{l:'r =',x:4},{l:'α =',x:180,ang:1}],h:'Q sta proprio sull\'asse x, dalla parte negativa.',
- s:['r = √((−4)² + 0²) = 4','Q è sul semiasse negativo delle x','α = π (180°)','Q[4; π]']},
-{lv:'medio',t:`Un vettore ha modulo 10 e forma un angolo di 30° con l'asse x. Trova le sue componenti.`,a:[{l:'x =',x:5*Math.sqrt(3)},{l:'y =',x:5}],h:'cos 30° = √3/2, sin 30° = ½.',
- s:['x = 10 · cos 30° = 10 · √3/2 = 5√3 ≈ 8,66','y = 10 · sin 30° = 10 · ½ = 5','v = (5√3; 5)'],f:{at:1,q:'sin 30° vale…',o:['√3/2','1/2','1'],a:1,why:'Seno di 30° = ½.'}},
-{lv:'medio',t:`Nello spazio: ${V('v')} = 2${V('i')} − ${V('j')} + 2${V('k')}. Calcola il modulo di ${V('v')}.`,a:[{l:'|v| =',x:3}],h:'Come nel piano, con un quadrato in più.',
- s:['|v| = √(x² + y² + z²)','|v| = √(2² + (−1)² + 2²)','|v| = √(4 + 1 + 4) = √9 = 3']},
-{lv:'libro',t:`(Coordinate polari) Calcola la distanza tra A[3; 0] e B[4; π/2].`,a:[{l:'AB =',x:5}],h:'AB = √(r₁² + r₂² − 2r₁r₂ cos(α₂ − α₁))',
- s:['AB = √(r₁² + r₂² − 2r₁r₂ cos(α₂ − α₁))','AB = √(9 + 16 − 2·3·4 · cos(π/2))','cos(π/2) = 0','AB = √25 = 5'],f:{at:2,q:'cos(π/2) vale…',o:['0','1','−1'],a:0,why:'A 90° il coseno è 0.'},g:fig([[0,0,3,0,'#0e7fb0','A'],[0,0,0,4,'#d97706','B'],[3,0,-3,4,'#15803d','5']],[-1,5,-1,5])},
-{lv:'medio',t:`Pixel cammina 3 blocchi verso est, poi 4 verso nord, poi 3 verso ovest. Di quanto si è spostato in tutto (modulo dello spostamento)?`,a:[{l:'s =',x:4,u:'blocchi'}],h:'Scrivi i tre spostamenti come vettori e sommali.',
- s:['s = (3; 0) + (0; 4) + (−3; 0)','s = (3 + 0 − 3; 0 + 4 + 0) = (0; 4)','|s| = 4 blocchi (ha camminato 10, ma si è spostato di 4!)'],
- g:fig([[1,1,3,0,'#0e7fb0','3'],[4,1,0,4,'#d97706','4'],[4,5,-3,0,'#b91c1c','3'],[1,1,0,4,'#15803d','s']],[-1,7,-1,7])}
+{lv:'vettori · facile',t:`Pixel rema a 6 b/s verso l'altra riva. La corrente lo spinge di lato a 8 b/s. Con che velocità si muove rispetto alla riva?`,a:[{l:'v =',x:10,u:'b/s'}],h:'Le due frecce sono perpendicolari: pensa a un triangolo rettangolo.',
+ g:fig([[0,0,0,6,'#0e7fb0','6'],[0,6,8,0,'#d97706','8'],[0,0,8,6,'#15803d','v']]),
+ s:[{say:'Disegna le due frecce: Pixel va verso la riva (6), la corrente lungo il fiume (8). Che angolo formano?',q:ch(['0°','90°','180°'],1),h:'Una attraversa il fiume, l\'altra va lungo il fiume.',w:'Le due velocità sono perpendicolari (90°).'},
+  {say:'Metto le frecce punta-coda: viene un triangolo rettangolo. Quale teorema mi dà il lato lungo?',q:ch(['Talete','Pitagora','Teorema dei seni'],1),w:'Punta-coda → triangolo rettangolo → Pitagora.'},
+  {say:'Calcola 6² + 8².',q:n(100,'6² + 8² ='),h:'6² = 36 e 8² = 64. Sommali.',w:'v = √(6² + 8²) = √(36 + 64) = √100'},
+  {say:'Ultimo passo: quanto fa √100?',q:n(10,'v ='),h:'Quale numero moltiplicato per sé stesso fa 100?',w:'v = 10 b/s'}]},
+{lv:'vettori · facile',t:`Pixel rema controcorrente a 7 b/s. Il fiume scorre a 3 b/s nel verso opposto. Quanto vale la velocità risultante?`,a:[{l:'v =',x:4,u:'b/s'}],h:'Stessa direzione, versi opposti.',
+ g:fig([[8,5,-7,0,'#0e7fb0','7'],[1,3,3,0,'#d97706','3'],[8,1,-4,0,'#15803d','4']]),
+ s:[{say:'Le due frecce sono sulla stessa retta. Puntano dalla stessa parte o da parti opposte?',q:ch(['stessa parte','parti opposte'],1),w:'Stessa direzione, versi opposti.'},
+  {say:'Con versi opposti i moduli si sottraggono. Quanto fa 7 − 3?',q:n(4,'v ='),h:'Il più grande meno il più piccolo.',w:'v = 7 − 3 = 4 b/s'},
+  {say:'E il verso del risultato? Vince la freccia più lunga.',q:ch(['verso di Pixel','verso del fiume'],0),w:'Il verso è quello di Pixel (7 > 3).'}]},
+{lv:'vettori · facile',t:`Due amici spingono un carrello di blocchi nella stessa direzione e nello stesso verso, con forze di 5 N e 2 N. Quanto vale la forza totale?`,a:[{l:'F =',x:7,u:'N'}],h:'Frecce allineate e nello stesso verso.',
+ g:fig([[0,4,5,0,'#0e7fb0','5'],[5,4,2,0,'#d97706','2'],[0,2,7,0,'#15803d','7']]),
+ s:[{say:'Stessa direzione e stesso verso: le frecce si mettono in fila. Cosa faccio con i moduli?',q:ch(['li sommo','li sottraggo','uso Pitagora'],0),w:'Stessa direzione e stesso verso: sommo i moduli.'},
+  {say:'Allora quanto vale F?',q:n(7,'F ='),w:'F = 5 + 2 = 7 N'}]},
+{lv:'vettori · facile',t:`${V('a')} = (2; 3) e ${V('b')} = (4; −1). Calcola ${V('s')} = ${V('a')} + ${V('b')}.`,a:[{l:'s<sub>x</sub> =',x:6},{l:'s<sub>y</sub> =',x:2}],h:'Somma x con x e y con y.',
+ g:fig([[0,0,2,3,'#0e7fb0','a'],[2,3,4,-1,'#d97706','b'],[0,0,6,2,'#15803d','s']]),
+ s:[{say:'Con le componenti si somma "x con x" e "y con y". Quanto fa 2 + 4?',q:n(6,'s_x ='),w:'s_x = 2 + 4 = 6'},
+  {say:'Ora le y: 3 + (−1). Attento al segno!',q:n(2,'s_y ='),h:'Sommare −1 vuol dire togliere 1.',w:'s_y = 3 + (−1) = 2'},
+  {w:'s = (6; 2)',say:'Metto insieme le due componenti.'}]},
+{lv:'vettori · facile',t:`Calcola il modulo di ${V('v')} = (−6; 8).`,a:[{l:'|v| =',x:10}],h:'|v| = √(x² + y²). Attento al quadrato di un numero negativo.',g:fig([[7,0,-6,8,'#15803d','v']]),
+ s:[{say:'Il modulo si calcola con Pitagora: √(x² + y²). Quanto fa (−6)²?',q:n(36,'(−6)² ='),h:'Meno per meno fa più.',w:'|v| = √((−6)² + 8²) = √(36 + 64)'},
+  {say:'36 + 64 fa 100. Quanto è la radice?',q:n(10,'|v| ='),w:'|v| = √100 = 10'}]},
+{lv:'vettori · medio',t:`${V('v')} = 3${V('i')} − 4${V('j')}. Scrivi le componenti di 2${V('v')} e calcola il modulo di ${V('v')}.`,a:[{l:'2v: x =',x:6},{l:'y =',x:-8},{l:'|v| =',x:5}],h:'Il numero davanti a i è la x, quello davanti a j è la y.',
+ s:[{say:'Il numero davanti a i è la x, quello davanti a j è la y. Che componenti ha v?',q:ch(['(3; 4)','(3; −4)','(−4; 3)'],1),w:'v = (3; −4)'},
+  {say:'Per fare 2v moltiplico tutte e due le componenti per 2. Quanto fa la y?',q:n(-8,'y ='),h:'2 · (−4)',w:'2v = (6; −8)'},
+  {say:'Modulo di v: √(3² + (−4)²) = √(9 + 16) = √25. Quanto fa?',q:n(5,'|v| ='),w:'|v| = √(9 + 16) = √25 = 5'}]},
+{lv:'vettori · medio',t:`${V('a')} = (5; 1) e ${V('b')} = (2; −3). Calcola ${V('d')} = ${V('a')} − ${V('b')} e il suo modulo.`,a:[{l:'d<sub>x</sub> =',x:3},{l:'d<sub>y</sub> =',x:4},{l:'|d| =',x:5}],h:'a − b = a + (−b).',
+ g:fig([[0,0,5,1,'#0e7fb0','a'],[5,1,-2,3,'#b91c1c','−b'],[0,0,3,4,'#15803d','d']]),
+ s:[{say:'Sottrarre vuol dire sommare l\'opposto. Chi è −b?',q:ch(['(−2; 3)','(2; 3)','(−2; −3)'],0),w:'a − b = a + (−b), con −b = (−2; 3)'},
+  {say:'Ora sommo: x = 5 + (−2).',q:n(3,'d_x ='),w:'d_x = 5 − 2 = 3'},
+  {say:'E la y: 1 + 3.',q:n(4,'d_y ='),w:'d_y = 1 + 3 = 4, quindi d = (3; 4)'},
+  {say:'Modulo di (3; 4)? Lo conosci già…',q:n(5,'|d| ='),w:'|d| = √(9 + 16) = 5'}]},
+{lv:'libro p. C21',t:`Date le coordinate polari del punto A[2; π/3], determina le sue coordinate cartesiane.`,a:[{l:'x =',x:1},{l:'y =',x:R3}],h:'x = r cos α, y = r sin α. Puoi scrivere √3 o sqrt(3).',g:fig([[0,0,1,1.73,'#15803d','r = 2']],[-1,4,-1,4]),
+ s:[{say:'In A[2; π/3] chi è r e chi è α?',q:ch(['r = 2, α = π/3','r = π/3, α = 2'],0),w:'r = 2, α = π/3 (60°)'},
+  {say:'x = r · cos α. Quanto vale cos(π/3)?',q:ch(['1/2','√3/2','1'],0),h:'π/3 = 60°.',w:'x = 2 · cos(π/3) = 2 · ½'},
+  {say:'Allora x =',q:n(1,'x ='),w:'x = 1'},
+  {say:'y = r · sin α = 2 · sin(π/3) = 2 · √3/2. Quanto fa?',q:n(R3,'y =',{sh:'√3'}),h:'Il 2 si semplifica con il 2 sotto.',w:'y = 2 · √3/2 = √3 ≈ 1,73'},
+  {w:'A(1; √3)',say:'Ecco le coordinate cartesiane.'}]},
+{lv:'libro p. C22',t:`Prova subito: scrivi in coordinate cartesiane il punto P[3; π/4].`,a:[{l:'x =',x:3*Math.SQRT1_2},{l:'y =',x:3*Math.SQRT1_2}],h:'cos(π/4) = sin(π/4) = √2/2.',
+ s:[{say:'π/4 è 45°. Quanto vale cos(π/4)?',q:ch(['1/2','√2/2','√3/2'],1),w:'cos(π/4) = sin(π/4) = √2/2'},
+  {say:'x = 3 · √2/2. Scrivilo (va bene anche 3√2/2 o il decimale).',q:n(3*Math.SQRT1_2,'x =',{sh:'3√2/2'}),w:'x = 3 · √2/2 = 3√2/2 ≈ 2,12'},
+  {say:'E y? Seno e coseno di 45° sono uguali…',q:n(3*Math.SQRT1_2,'y =',{sh:'3√2/2'}),w:'y = 3√2/2 ≈ 2,12'}]},
+{lv:'libro p. C22',t:`Date le coordinate cartesiane del punto B(−2√3; 2), determina le sue coordinate polari. Scrivi α in gradi o in radianti.`,a:[{l:'r =',x:4},{l:'α =',x:150,ang:1}],h:'Prima r con Pitagora, poi tan α = y/x. Guarda il quadrante!',g:fig([[4,0,-3.46,2,'#15803d','r']],[-1,5,-1,5]),
+ s:[{say:'r = √(x² + y²). Quanto fa (−2√3)²?',q:n(12,'(−2√3)² ='),h:'(−2)² · (√3)² = 4 · 3.',w:'r = √((−2√3)² + 2²) = √(12 + 4)'},
+  {say:'√16 =',q:n(4,'r ='),w:'r = √16 = 4'},
+  {say:'tan α = y/x = 2/(−2√3) = −√3/3. Due angoli hanno questa tangente: 5π/6 e 11π/6. In che quadrante sta B?',q:ch(['I','II','III','IV'],1),h:'x è negativa, y è positiva.',w:'tan α = −√3/3 → 5π/6 oppure 11π/6. B è nel II quadrante.'},
+  {say:'Allora α vale… (scrivi in gradi o in radianti)',q:n(150,'α =',{ang:1,sh:'5π/6 (150°)'}),w:'α = 5π/6 (150°), quindi B[4; 5π/6]'}]},
+{lv:'libro p. C22',t:`Prova subito: scrivi in coordinate polari il punto Q(−4; 0).`,a:[{l:'r =',x:4},{l:'α =',x:180,ang:1}],h:'Q sta proprio sull\'asse x, dalla parte negativa.',
+ s:[{say:'Quanto dista Q dall\'origine?',q:n(4,'r ='),w:'r = √((−4)² + 0²) = 4'},
+  {say:'Q sta sul semiasse negativo delle x. Che angolo è?',q:n(180,'α =',{ang:1,sh:'π (180°)'}),h:'Mezzo giro.',w:'α = π (180°), quindi Q[4; π]'}]},
+{lv:'vettori · medio',t:`Un vettore ha modulo 10 e forma un angolo di 30° con l'asse x. Trova le sue componenti.`,a:[{l:'x =',x:5*R3},{l:'y =',x:5}],h:'cos 30° = √3/2, sin 30° = ½.',
+ s:[{say:'È come passare da polari a cartesiane con r = 10 e α = 30°. Quanto vale sin 30°?',q:ch(['1/2','√3/2','√2/2'],0),w:'x = 10 cos 30°, y = 10 sin 30°'},
+  {say:'y = 10 · ½ =',q:n(5,'y ='),w:'y = 10 · ½ = 5'},
+  {say:'x = 10 · √3/2 = 5√3. Scrivilo (5√3 o il decimale).',q:n(5*R3,'x =',{sh:'5√3'}),w:'x = 10 · √3/2 = 5√3 ≈ 8,66'}]},
+{lv:'libro p. C23',t:`Scrivi in cartesiane la retta di equazione polare r cos(π/6 − α) = 2 e trova pendenza m e ordinata all'origine q.`,a:[{l:'m =',x:-R3},{l:'q =',x:4}],h:'Apri il coseno con la formula di sottrazione e metti r cos α = x, r sin α = y.',
+ s:[{say:'La forma è d = r cos(θ − α). Quanto valgono d e θ?',q:ch(['d = 2, θ = π/6','d = π/6, θ = 2'],0),w:'d = 2, θ = π/6'},
+  {say:'Apro: r cos(π/6) cos α + r sin(π/6) sin α = 2. Ora r cos α diventa…',q:ch(['x','y'],0),w:'(√3/2) x + (1/2) y = 2'},
+  {say:'Moltiplico tutto per 2: √3 x + y = 4. Ricavo y: y = −√3 x + 4. Quanto vale q?',q:n(4,'q ='),w:'y = −√3 x + 4'},
+  {say:'E la pendenza m (il numero davanti a x)?',q:n(-R3,'m =',{sh:'−√3'}),w:'m = −√3, q = 4'}]},
+{lv:'libro p. C23',t:`La curva r² − 6r cos α + 5 = 0 è una circonferenza. Trova il centro (sull'asse x) e il raggio.`,a:[{l:'x<sub>C</sub> =',x:3},{l:'R =',x:2}],h:'r² = x² + y² e r cos α = x.',
+ s:[{say:'Passo in cartesiane: r² diventa…',q:ch(['x² + y²','x + y','2r'],0),w:'x² + y² − 6x + 5 = 0'},
+  {say:'In x² + y² + ax + by + c = 0 il centro è (−a/2; −b/2). Qui a = −6. Quanto vale la x del centro?',q:n(3,'x_C ='),w:'C(3; 0)'},
+  {say:'Raggio: R = √(x_C² + y_C² − c) = √(9 + 0 − 5). Quanto fa?',q:n(2,'R ='),w:'R = √(9 − 5) = √4 = 2'}]},
+{lv:'libro p. C24',t:`Una parabola ha il fuoco nel polo e la direttrice di equazione r cos α = 5. Scrivi l'equazione polare e trova r per α = 0 (il vertice).`,a:[{l:'k =',x:5},{l:'r(0) =',x:2.5}],h:'r cos α = 5 è la retta x = 5: direttrice a destra.',
+ s:[{say:'r cos α = 5 in cartesiane è…',q:ch(['x = 5','y = 5'],0),w:'direttrice x = 5, a destra del fuoco'},
+  {say:'Allora k (distanza fuoco-direttrice) vale',q:n(5,'k ='),w:'k = 5'},
+  {say:'Direttrice a destra → quale formula?',q:ch(['r = k/(1 + cos α)','r = k/(1 − cos α)','r = k/(1 + sin α)'],0),w:'r = 5 / (1 + cos α)'},
+  {say:'Per α = 0: cos 0 = 1. Quanto vale r?',q:n(2.5,'r ='),h:'5 / (1 + 1)',w:'r(0) = 5/2 = 2,5 (il vertice sta a metà tra fuoco e direttrice)'}]},
+{lv:'libro p. C25',t:`Prova subito: scrivi l'equazione dell'ellisse con fuochi F₁[6; 90°], F₂[0; 0] e semiasse maggiore 5.`,a:[{l:'c =',x:3},{l:'b² =',x:16},{l:'e =',x:.6}],h:'2c = 6, b² = a² − c², e = c/a.',
+ s:[{say:'La distanza tra i fuochi è 2c = 6. Quanto vale c?',q:n(3,'c ='),w:'2c = 6 → c = 3, a = 5'},
+  {say:'b² = a² − c² = 25 − 9 =',q:n(16,'b² ='),w:'b² = 25 − 9 = 16'},
+  {say:'e = c/a = 3/5. Scrivilo (frazione o decimale).',q:n(.6,'e ='),w:'e = 3/5'},
+  {say:'F₁ sta sopra il polo (90°). Quale denominatore uso?',q:ch(['1 + e cos α','1 − e sin α','1 + e sin α'],1),h:'Fuoco in alto: caso c del libro.',w:'r = (16/5) / (1 − (3/5) sin α) = 16 / (5 − 3 sin α)'}]},
+{lv:'libro p. C26',t:`Iperbole x²/16 − y²/9 = 1, polo nel fuoco destro. Trova c, l'eccentricità e l'equazione del ramo destro.`,a:[{l:'c =',x:5},{l:'e =',x:1.25}],h:'Nell\'iperbole c² = a² + b².',
+ s:[{say:'a² = 16 e b² = 9. Nell\'iperbole c² = a² + b². Quanto vale c?',q:n(5,'c ='),w:'c² = 16 + 9 = 25 → c = 5, a = 4'},
+  {say:'e = c/a = 5/4. Scrivilo.',q:n(1.25,'e ='),w:'e = 5/4 (maggiore di 1, giusto per un\'iperbole)'},
+  {say:'b²/a = 9/4. Ramo destro: quale formula?',q:ch(['r = (b²/a)/(1 − e cos α)','r = −(b²/a)/(1 + e cos α)'],0),w:'ramo destro: r = (9/4)/(1 − (5/4) cos α) = 9/(4 − 5 cos α)'},
+  {w:'ramo sinistro: r = −9/(4 + 5 cos α)',say:'E per completezza il ramo sinistro.'}]},
+{lv:'libro p. C29',t:`Spirale di Archimede r = α/π. Quanto vale r per α = 3π? Quanto vale il passo?`,a:[{l:'r =',x:3},{l:'passo =',x:2}],h:'Sostituisci α = 3π.',
+ s:[{say:'Sostituisco α = 3π: r = 3π/π =',q:n(3,'r ='),w:'r(3π) = 3π/π = 3'},
+  {say:'Dopo un giro intero (2π) r cresce di 2π/π. Quanto?',q:n(2,'passo ='),w:'passo = 2π · (1/π) = 2'}]},
+{lv:'libro p. C29',t:`Cardioide r = 2(1 + cos α). Calcola r per α = 0, α = π/2 e α = π.`,a:[{l:'r(0) =',x:4},{l:'r(π/2) =',x:2},{l:'r(π) =',x:0}],h:'cos 0 = 1, cos(π/2) = 0, cos π = −1.',
+ s:[{say:'α = 0: cos 0 = 1, quindi r = 2(1 + 1) =',q:n(4,'r(0) ='),w:'r(0) = 2 · 2 = 4'},
+  {say:'α = π/2: cos(π/2) = 0.',q:n(2,'r(π/2) ='),w:'r(π/2) = 2 · 1 = 2'},
+  {say:'α = π: cos π = −1.',q:n(0,'r(π) ='),w:'r(π) = 2 · 0 = 0 → la punta del cuore è nel polo'}]},
+{lv:'libro p. C30',t:`Nello spazio: A(1; 2; 0) e B(3; 3; 2). Calcola la distanza AB e la quota del punto medio M.`,a:[{l:'AB =',x:3},{l:'z<sub>M</sub> =',x:1}],h:'Come nel piano, con (z_A − z_B)² in più.',
+ s:[{say:'Differenze: Δx = 2, Δy = 1, Δz = 2. Somma dei quadrati: 4 + 1 + 4 =',q:n(9),w:'AB = √(2² + 1² + 2²) = √9'},
+  {say:'√9 =',q:n(3,'AB ='),w:'AB = 3'},
+  {say:'Punto medio: z_M = (0 + 2)/2 =',q:n(1,'z_M ='),w:'M(2; 2,5; 1)'}]},
+{lv:'vettori · medio',t:`Nello spazio: ${V('v')} = 2${V('i')} − ${V('j')} + 2${V('k')}. Calcola il modulo di ${V('v')}.`,a:[{l:'|v| =',x:3}],h:'Come nel piano, con un quadrato in più.',
+ s:[{say:'Componenti: (2; −1; 2). Somma dei quadrati 4 + 1 + 4 =',q:n(9),w:'|v| = √(2² + (−1)² + 2²) = √9'},{say:'Radice?',q:n(3,'|v| ='),w:'|v| = 3'}]},
+{lv:'libro p. C22',t:`Calcola la distanza tra A[3; 0] e B[4; π/2] (coordinate polari).`,a:[{l:'AB =',x:5}],h:'AB = √(r₁² + r₂² − 2r₁r₂ cos(α₂ − α₁))',g:fig([[0,0,3,0,'#0e7fb0','A'],[0,0,0,4,'#d97706','B'],[3,0,-3,4,'#15803d','5']],[-1,5,-1,5]),
+ s:[{say:'Uso la formula della distanza in polari. α₂ − α₁ = π/2. Quanto vale cos(π/2)?',q:n(0,'cos(π/2) ='),w:'AB = √(9 + 16 − 2·3·4·cos(π/2)), con cos(π/2) = 0'},
+  {say:'Resta √(9 + 16) =',q:n(5,'AB ='),w:'AB = √25 = 5'}]},
+{lv:'libro p. C31',t:`Un punto si muove di moto circolare uniforme su una circonferenza di raggio 2 con ω = π/2 rad/s, partendo da α₀ = 0. Dove si trova dopo 1 secondo?`,a:[{l:'x =',x:0},{l:'y =',x:2}],h:'α = α₀ + ωt, poi x = R cos α, y = R sin α.',
+ s:[{say:'Angolo dopo 1 s: α = 0 + (π/2) · 1. Quanto vale? (gradi o radianti)',q:n(90,'α =',{ang:1,sh:'π/2'}),w:'α = ωt = π/2 (90°)'},
+  {say:'x = 2 cos(π/2) =',q:n(0,'x ='),w:'x = 2 · 0 = 0'},
+  {say:'y = 2 sin(π/2) =',q:n(2,'y ='),w:'y = 2 · 1 = 2 → il punto è in (0; 2)'}]},
+{lv:'vettori · medio',t:`Pixel cammina 3 blocchi verso est, poi 4 verso nord, poi 3 verso ovest. Di quanto si è spostato in tutto?`,a:[{l:'s =',x:4,u:'blocchi'}],h:'Scrivi i tre spostamenti come vettori e sommali.',
+ g:fig([[1,1,3,0,'#0e7fb0','3'],[4,1,0,4,'#d97706','4'],[4,5,-3,0,'#b91c1c','3'],[1,1,0,4,'#15803d','s']],[-1,7,-1,7]),
+ s:[{say:'Ovest vuol dire verso sinistra. Come scrivo "3 blocchi a ovest"?',q:ch(['(3; 0)','(−3; 0)','(0; −3)'],1),w:'s = (3; 0) + (0; 4) + (−3; 0)'},
+  {say:'Sommo le x: 3 + 0 − 3 =',q:n(0,'s_x ='),w:'s = (0; 4)'},
+  {say:'Modulo dello spostamento?',q:n(4,'|s| ='),w:'|s| = 4 blocchi (ha camminato 10, ma si è spostato solo di 4!)'}]}
 ];
 function randEx(){
-  const tr=[[3,4],[6,8],[5,12],[8,6],[4,3],[12,5]][Math.floor(Math.random()*6)],sg=()=>Math.random()<.5?-1:1;
-  const t=[tr[0]*sg(),tr[1]*sg()],a=[Math.floor(Math.random()*9)-4,Math.floor(Math.random()*9)-4],b=[t[0]-a[0],t[1]-a[1]],m=Math.hypot(...t),n=x=>String(x).replace('-','−');
-  return{lv:'a caso',t:`${V('a')} = (${n(a[0])}; ${n(a[1])}) e ${V('b')} = (${n(b[0])}; ${n(b[1])}). Calcola ${V('s')} = ${V('a')} + ${V('b')} e il suo modulo.`,a:[{l:'s<sub>x</sub> =',x:t[0]},{l:'s<sub>y</sub> =',x:t[1]},{l:'|s| =',x:m}],h:'Somma le componenti, poi Pitagora.',
-   s:[`s = (${n(a[0])} + (${n(b[0])}); ${n(a[1])} + (${n(b[1])}))`,`s = (${n(t[0])}; ${n(t[1])})`,`|s| = √(${t[0]*t[0]} + ${t[1]*t[1]}) = √${m*m}`,`|s| = ${m}`],rnd:1}}
+  const tr=[[3,4],[6,8],[5,12],[8,6],[4,3],[12,5]][Math.floor(Math.random()*6)],sg2=()=>Math.random()<.5?-1:1;
+  const t=[tr[0]*sg2(),tr[1]*sg2()],a=[Math.floor(Math.random()*9)-4,Math.floor(Math.random()*9)-4],b=[t[0]-a[0],t[1]-a[1]],m=Math.hypot(...t),q=x=>String(x).replace('-','−'),pq=x=>x<0?`(${q(x)})`:q(x);
+  return{lv:'a caso',t:`${V('a')} = (${q(a[0])}; ${q(a[1])}) e ${V('b')} = (${q(b[0])}; ${q(b[1])}). Calcola ${V('s')} = ${V('a')} + ${V('b')} e il suo modulo.`,a:[{l:'s<sub>x</sub> =',x:t[0]},{l:'s<sub>y</sub> =',x:t[1]},{l:'|s| =',x:m}],h:'Somma le componenti, poi Pitagora.',
+   s:[{say:`Sommo le x: ${q(a[0])} + ${pq(b[0])} =`,q:n(t[0],'s_x ='),w:`s_x = ${q(a[0])} + ${pq(b[0])} = ${q(t[0])}`},
+      {say:`Ora le y: ${q(a[1])} + ${pq(b[1])} =`,q:n(t[1],'s_y ='),w:`s_y = ${q(a[1])} + ${pq(b[1])} = ${q(t[1])}`},
+      {say:`Modulo: √(${pq(t[0])}² + ${pq(t[1])}²) = √${m*m}. Quanto fa?`,q:n(m,'|s| ='),w:`|s| = √${m*m} = ${m}`}]}}
 let cur=0,curEx=EX[0];
-function ev(str){let s=String(str).trim().replace(/,/g,'.').replace(/−/g,'-').replace(/π/g,'PI').replace(/pi/gi,'PI').replace(/sqrt/gi,'√').replace(/×|·/g,'*').replace(/:/g,'/').replace(/°/g,'');
-  s=s.replace(/√\s*(\d+(\.\d+)?)/g,'R($1)').replace(/√\s*\(/g,'R(');s=s.replace(/(\d|\)|PI)\s*(R\(|\(|PI)/g,'$1*$2').replace(/(\d|\))\s*(R\(|\(|PI)/g,'$1*$2').replace(/\^/g,'**');
-  if(!s||!/^[0-9+\-*/().\sPIR]*$/.test(s))return NaN;try{const v=Function('PI','R','"use strict";return ('+s+')')(Math.PI,Math.sqrt);return typeof v==='number'?v:NaN}catch(e){return NaN}}
-function figSVG(g){if(!g)return'';const[x0,x1,y0,y1]=g.r,k=200/Math.max(x1-x0,y1-y0),P=(x,y)=>[(x-x0)*k+20,(y1-y)*k+20];let h='';
-  const ax=P(x0,0),bx=P(x1,0),ay=P(0,y0),by=P(0,y1);h+=`<line x1="${ax[0]}" y1="${ax[1]}" x2="${bx[0]}" y2="${bx[1]}" stroke="#555" stroke-width="1.5"/><line x1="${ay[0]}" y1="${ay[1]}" x2="${by[0]}" y2="${by[1]}" stroke="#555" stroke-width="1.5"/>`;
-  g.vs.forEach((v,i)=>{const p=P(v[0],v[1]),q=P(v[0]+v[2],v[1]+v[3]),a=Math.atan2(q[1]-p[1],q[0]-p[0]),hd=10,m=[(p[0]+q[0])/2,(p[1]+q[1])/2];
-    h+=`<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}M${q[0]-Math.cos(a-.45)*hd} ${q[1]-Math.sin(a-.45)*hd}L${q[0]} ${q[1]}L${q[0]-Math.cos(a+.45)*hd} ${q[1]-Math.sin(a+.45)*hd}" stroke="${v[4]}" stroke-width="3" fill="none" stroke-linecap="round" style="animation-delay:${i*.7}s"/>
-    <text x="${m[0]-Math.sin(a)*14}" y="${m[1]+Math.cos(a)*14+6}" fill="${v[4]}" font-family="Caveat" font-size="22" font-weight="700" text-anchor="middle">${v[5]}</text>`});
-  return`<div class="fig"><svg viewBox="0 0 240 240" role="img" aria-label="Disegno del vettore"><defs><filter id="sk"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs><g filter="url(#sk)">${h}</g></svg></div>`}
+function ev(str){let s=String(str).trim().replace(/,/g,'.').replace(/−/g,'-').replace(/π/g,'PI').replace(/pi/gi,'PI').replace(/sqrt/gi,'√').replace(/×|·/g,'*').replace(/:/g,'/').replace(/°/g,'').replace(/rad/gi,'');
+  s=s.replace(/√\s*(\d+(\.\d+)?)/g,'R($1)').replace(/√\s*\(/g,'R(');for(let i=0;i<2;i++)s=s.replace(/(\d|\)|PI)\s*(R\(|\(|PI)/g,'$1*$2');s=s.replace(/\^/g,'**');
+  if(!s||!/^[0-9+\-*/().\sPIR]*$/.test(s))return NaN;try{const v=Function('PI','R','"use strict";return ('+s+')')(PI,Math.sqrt);return typeof v==='number'?v:NaN}catch(e){return NaN}}
+const near=(v,q)=>q.ang?(Math.abs(v-q.x)<.6||Math.abs(v-q.x*PI/180)<.01):Math.abs(v-q.x)<=Math.max(.02,Math.abs(q.x)*.01);
+function figSVG(g){if(!g)return'';const[x0,x1,y0,y1]=g.r,k=200/Math.max(x1-x0,y1-y0),Pp=(x,y)=>[(x-x0)*k+20,(y1-y)*k+20];let h='';
+  const ax=Pp(x0,0),bx=Pp(x1,0),ay=Pp(0,y0),by=Pp(0,y1);h+=`<line x1="${ax[0]}" y1="${ax[1]}" x2="${bx[0]}" y2="${bx[1]}" stroke="#555" stroke-width="1.5"/><line x1="${ay[0]}" y1="${ay[1]}" x2="${by[0]}" y2="${by[1]}" stroke="#555" stroke-width="1.5"/>`;
+  g.vs.forEach((v,i)=>{const p=Pp(v[0],v[1]),q=Pp(v[0]+v[2],v[1]+v[3]),a=Math.atan2(q[1]-p[1],q[0]-p[0]),hd=10,m=[(p[0]+q[0])/2,(p[1]+q[1])/2];
+    h+=`<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}M${q[0]-Math.cos(a-.45)*hd} ${q[1]-Math.sin(a-.45)*hd}L${q[0]} ${q[1]}L${q[0]-Math.cos(a+.45)*hd} ${q[1]-Math.sin(a+.45)*hd}" stroke="${v[4]}" stroke-width="3" fill="none" stroke-linecap="round" style="animation-delay:${i*.7}s"/><text x="${m[0]-Math.sin(a)*14}" y="${m[1]+Math.cos(a)*14+6}" fill="${v[4]}" font-family="Caveat" font-size="22" font-weight="700" text-anchor="middle">${v[5]}</text>`});
+  return`<div class="fig"><svg viewBox="0 0 240 240" role="img" aria-label="Disegno dei vettori"><defs><filter id="sk"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs><g filter="url(#sk)">${h}</g></svg></div>`}
+const AVA=`<svg class="ava" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true"><rect width="8" height="8" fill="#6cb043"/><rect x="1" y="1" width="6" height="6" fill="#e9b98a"/><rect x="1" y="1" width="6" height="2" fill="#f4c430"/><rect x="1" y="3" width="1" height="1" fill="#f4c430"/><rect x="2" y="4" width="1" height="1" fill="#222"/><rect x="5" y="4" width="1" height="1" fill="#222"/><rect x="3" y="6" width="2" height="1" fill="#b5654a"/></svg>`;
 function renderChips(){$('#chips').innerHTML=EX.map((e,i)=>`<button class="btn${i===cur?' on':''}${exok[i]?' ok':''}" data-i="${i}" aria-label="Esercizio ${i+1}">${i+1}</button>`).join('')+`<button class="btn go" data-i="r">Nuovo a caso</button>`;
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{if(b.dataset.i==='r'){cur=-1;curEx=randEx()}else{cur=+b.dataset.i;curEx=EX[cur]}renderEx()})}
-function renderEx(){renderChips();const e=curEx;
+let run=0;
+function renderEx(){run++;renderChips();const e=curEx;
   $('#ex').innerHTML=`<div class="hd">Esercizio ${cur<0?'extra':cur+1} · ${e.lv}</div><div class="grid2"><div><p class="tx">${e.t}</p>
+   <div class="pb"><button class="btn go" id="gd" data-ns="1">Guidami passo passo</button><button class="btn" id="sv">Svolgimento completo</button></div>
+   <div class="sol" id="sol"></div><div class="tut" id="tut"></div>
+   <p class="mode">Oppure provo da solo e scrivo i risultati:</p>
    <div class="ans">${e.a.map((a,i)=>`<label>${a.l} <input inputmode="text" autocomplete="off" id="in${i}" aria-label="${a.l.replace(/<[^>]+>/g,'')}"> ${a.u?`<span class="u">${a.u}</span>`:''}</label>`).join('')}</div>
-   <div class="pb"><button class="btn go" id="chk">Controlla</button><button class="btn" id="hnt">Aiutino</button><button class="btn" id="sv">Svolgimento</button></div>
-   <div class="msg" id="msg"></div><div class="hint" id="hint"></div><div class="sol" id="sol"></div></div>${figSVG(e.g)}</div>`;
-  $('#chk').onclick=check;$('#hnt').onclick=()=>{$('#hint').textContent='Aiutino: '+e.h};$('#sv').onclick=solve;
+   <div class="pb"><button class="btn go" id="chk" data-ns="1">Controlla</button><button class="btn" id="hnt" data-ns="1">Aiutino</button></div>
+   <div class="msg" id="msg"></div><div class="hint" id="hint"></div></div>${figSVG(e.g)}</div>`;
+  $('#chk').onclick=check;$('#hnt').onclick=()=>{const h=$('#hint');if(h.textContent){h.textContent='';snd('close')}else{h.textContent='Aiutino: '+e.h;snd('open')}};
+  $('#sv').onclick=solveAll;$('#gd').onclick=guide;
   e.a.forEach((_,i)=>$('#in'+i).addEventListener('keydown',k=>{if(k.key==='Enter')check()}))}
-function check(){const e=curEx;let all=true;e.a.forEach((a,i)=>{const inp=$('#in'+i),v=ev(inp.value);let ok;
-   if(a.ang)ok=Math.abs(v-a.x)<.6||Math.abs(v-a.x*Math.PI/180)<.01;else ok=Math.abs(v-a.x)<=Math.max(.02,Math.abs(a.x)*.01);
-   inp.classList.toggle('ok',ok);inp.classList.toggle('ko',!ok);if(!ok)all=false});
-  const m=$('#msg');m.className='msg '+(all?'ok':'ko');
-  if(all){m.textContent='Esatto! Ottimo lavoro.';if(cur>=0&&!exok[cur]){exok[cur]=1;addXP(20);renderChips()}else if(cur<0)addXP(10)}else m.textContent='Qualcosa non torna, riprova o chiedi un aiutino.'}
+function check(){const e=curEx;let all=true;e.a.forEach((a,i)=>{const inp=$('#in'+i),ok=near(ev(inp.value),a);inp.classList.toggle('ok',ok);inp.classList.toggle('ko',!ok);if(!ok)all=false});
+  const m=$('#msg');m.className='msg '+(all?'ok':'ko');snd(all?'ok':'ko');
+  if(all){m.textContent='Esatto! Ottimo lavoro.';win(20)}else m.textContent='Qualcosa non torna. Riprova, chiedi un aiutino o fatti guidare.'}
+function win(x){if(cur>=0&&!exok[cur]){exok[cur]=1;addXP(x);renderChips()}else if(cur<0)addXP(10)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let solving=0;
-async function solve(){const e=curEx,id=++solving,box=$('#sol');box.innerHTML='';
-  for(let i=0;i<e.s.length;i++){if(id!==solving)return;
-    if(e.f&&e.f.at===i){const n=document.createElement('div');box.appendChild(n);await new Promise(r=>flashUI(n,e.f,r,{timer:0,note:true}));if(id!==solving)return}
-    const d=document.createElement('div');d.className='hl'+(i===e.s.length-1?' fin':'');const dur=reduce?.01:Math.min(2.2,.35+e.s[i].length*.035);d.style.setProperty('--d',dur+'s');d.textContent=e.s[i];box.appendChild(d);await sleep(dur*1000+250)}}
+async function writeLine(box,txt,fin){const d=document.createElement('div');d.className='hl'+(fin?' fin':'');const dur=reduce?.01:Math.min(2.2,.35+txt.length*.035);d.style.setProperty('--d',dur+'s');d.textContent=txt;box.appendChild(d);snd('write',dur);await sleep(dur*1000+200)}
+async function solveAll(){const id=++run,e=curEx,box=$('#sol');box.innerHTML='';$('#tut').innerHTML='';
+  for(let i=0;i<e.s.length;i++){if(id!==run)return;await writeLine(box,e.s[i].w,i===e.s.length-1)}}
+async function guide(){const id=++run,e=curEx,box=$('#sol'),tut=$('#tut');box.innerHTML='';let errs=0;snd('open');
+  for(let i=0;i<e.s.length;i++){if(id!==run)return;const s=e.s[i],q=s.q;
+    tut.innerHTML=`${AVA}<div class="bub"><p><b>Passo ${i+1} di ${e.s.length}.</b> ${s.say||''}</p><div id="qa"></div><p class="fb" id="fb" aria-live="polite"></p></div>`;
+    const qa=$('#qa'),fb=$('#fb');
+    await new Promise(res=>{
+      if(!q){qa.innerHTML=`<button class="btn go" id="gn">Scrivi ▶</button>`;$('#gn').onclick=res;return}
+      let tries=0;
+      const judge=(ok,show)=>{if(ok){snd('ok');fb.className='fb ok';fb.textContent=['Giusto!','Esatto!','Perfetto!','Ottimo!'][i%4];setTimeout(res,600);return true}
+        tries++;errs++;snd('ko');fb.className='fb';
+        if(tries<2){fb.textContent='Quasi. '+(s.h||'Ricontrolla il calcolo e riprova.');return false}
+        fb.textContent='Nessun problema: la risposta è '+show+'. Guarda come si scrive.';setTimeout(res,1800);return true};
+      if(q.t==='c'){qa.innerHTML=`<div class="o">${q.o.map((o,j)=>`<button data-ns="1" data-j="${j}">${o}</button>`).join('')}</div>`;
+        qa.querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,ok=j===q.a;b.classList.add(ok?'ok':'ko');if(judge(ok,q.o[q.a])){qa.querySelectorAll('button').forEach(x=>x.disabled=true);qa.querySelectorAll('button')[q.a].classList.add('ok')}})}
+      else{qa.innerHTML=`<div class="in"><label>${(q.l||'Risposta').replace(/_(\w+)/,'<sub>$1</sub>')} <input id="gi" autocomplete="off" aria-label="Risposta"></label><button class="btn go" id="gv" data-ns="1">Verifica</button></div>`;
+        const gi=$('#gi'),go2=()=>{if(!gi.value.trim())return;const ok=near(ev(gi.value),{x:q.v,ang:q.ang});gi.classList.toggle('ok',ok);gi.classList.toggle('ko',!ok);if(judge(ok,q.sh||fmt(q.v))){gi.disabled=true;$('#gv').disabled=true}};
+        $('#gv').onclick=go2;gi.addEventListener('keydown',k=>{if(k.key==='Enter')go2()});gi.focus({preventScroll:true})}
+    });
+    if(id!==run)return;await writeLine(box,s.w,i===e.s.length-1)}
+  if(id!==run)return;const g=errs===0?20:errs<3?15:10;
+  tut.innerHTML=`${AVA}<div class="bub"><p><b>Esercizio finito!</b> ${errs===0?'Zero errori, fortissimo.':`Hai fatto ${errs} ${errs===1?'errore':'errori'}, ma ci sei arrivato. Riprova da solo qui sotto per fissarlo.`}</p><button class="btn go" id="gnext" data-ns="1">Prossimo esercizio ▶</button></div>`;
+  snd('close');win(g);$('#gnext').onclick=()=>{snd('click');if(cur>=0&&cur<EX.length-1){cur++;curEx=EX[cur]}else{cur=-1;curEx=randEx()}renderEx();$('#ex').scrollIntoView({block:'start'})}}
 renderEx();
 
 /* ---------- sfida flash ---------- */
 $('#fstart').onclick=startSprint;
-function startSprint(){const pool=FL.slice().sort(()=>Math.random()-.5).slice(0,10);let i=0,ok=0;const box=$('#fbox');
+function startSprint(){snd('open');const pool=FL.slice().sort(()=>Math.random()-.5).slice(0,10);let i=0,ok=0;const box=$('#fbox');
   const next=()=>{if(i>=pool.length){box.innerHTML=`<p class="score">Risultato: <b>${ok} / 10</b>. ${ok>=8?'Sei un maestro dei vettori!':ok>=5?'Bene, ancora un giro e ci sei.':'Ripassa le lezioni e riprova.'}</p><button class="btn go" id="again">Rigioca</button>`;$('#again').onclick=startSprint;return}
     const d=document.createElement('div');box.innerHTML=`<p class="score">Domanda ${i+1} di 10 · giuste ${ok}</p>`;box.appendChild(d);flashUI(d,pool[i],r=>{if(r)ok++;i++;next()})};next()}
 
